@@ -18,10 +18,14 @@ class UnityTranslateConfigScreen : UTScreen() {
 
     override fun init(width: Int, height: Int) {
         super.init(width, height)
-        this.sections += ConfigSection(this, "unitytranslate", listOf(UnityTranslateApiImpl.configs["unitytranslate"]!!))
+        this.sections += ConfigSection(this, "unitytranslate_common", listOf(UnityTranslateApiImpl.configs["unitytranslate_common"]!!))
+        this.sections += ConfigSection(this, "unitytranslate_client", listOf(UnityTranslateApiImpl.configs["unitytranslate_client"]!!))
+        this.sections += ConfigSection(this, "unitytranslate_server", listOf(UnityTranslateApiImpl.configs["unitytranslate_server"]!!))
 
         val keys = UnityTranslateApiImpl.configs.keys.toMutableList()
-        keys.remove("unitytranslate")
+        keys.remove("unitytranslate_common")
+        keys.remove("unitytranslate_client")
+        keys.remove("unitytranslate_server")
         keys.remove("unitytranslate_theme")
         val pluginConfigs = mutableListOf<SunsetConfig>()
 
@@ -30,10 +34,6 @@ class UnityTranslateConfigScreen : UTScreen() {
         }
 
         this.sections += ConfigSection(this, "plugins", pluginConfigs)
-
-        for (section in this.sections) {
-            this.addChild(section)
-        }
     }
 
     override fun submit(graphics: UIGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
@@ -60,6 +60,18 @@ class UnityTranslateConfigScreen : UTScreen() {
 
         graphics.enableScissor(175 + 4, 6, graphics.width - 175 - 4, graphics.height - 24 - 6)
         graphics.fill(175f + 4, 6f, graphics.width.toFloat(), graphics.height.toFloat() - 24, 0.withAlpha(0.4f))
+
+        graphics.pushMatrix()
+        offsetY = 8f
+        for (section in this.sections) {
+            graphics.pushMatrix()
+            graphics.translate(0f, offsetY)
+            section.submit(graphics, partialTick, mouseX, mouseY - offsetY.toInt())
+            offsetY += section.bounds().height + 12
+            graphics.popMatrix()
+        }
+
+        graphics.popMatrix()
 
         super.submit(graphics, partialTick, mouseX, mouseY)
 

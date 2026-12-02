@@ -12,6 +12,7 @@ import xyz.bluspring.unitytranslate.api.v2.client.gui.font.FontReference
 import xyz.bluspring.unitytranslate.api.v2.client.theme.ThemeConfig
 import xyz.bluspring.unitytranslate.api.v2.client.util.ScreenRectangle
 import xyz.bluspring.unitytranslate.api.v2.client.util.ScreenUtil
+import xyz.bluspring.unitytranslate.api.v2.display.text.MutableTextComponent
 import xyz.bluspring.unitytranslate.api.v2.display.text.TextComponent
 import xyz.bluspring.unitytranslate.client.ClientPlatformProxy
 import xyz.bluspring.unitytranslate.config.values.DropdownValidatingReflectingConfigValue
@@ -47,7 +48,11 @@ abstract class ConfigEntry<E, T : ConfigValue<E>>(
 
     override fun init(width: Int, height: Int) {
         super.init(width, height)
-        this.label = this.addChild(UILabel(this.xPos, this.yPos, TextComponent.translatable("$rootKey${this.value.fullId}").append(": "), font))
+        this.label = this.addChild(createLabel(width, height, TextComponent.translatable("$rootKey${this.value.fullId}")))
+    }
+
+    protected open fun createLabel(width: Int, height: Int, component: MutableTextComponent): UILabel {
+        return UILabel(this.xPos, this.yPos, component.append(": "), font)
     }
 
     override fun bounds(screenWidth: Int, screenHeight: Int): ScreenRectangle {
@@ -71,7 +76,7 @@ abstract class ConfigEntry<E, T : ConfigValue<E>>(
         if (this.bounds().containsPoint(mouseX, mouseY) && this.shouldShowTooltip) {
             val text = TextComponent.translatableWithFallback("${this.rootKey}${this.value.fullId}.description", "")
 
-            if (!text.string.isBlank()) {
+            if (text.string.isNotBlank()) {
                 this.tooltip(graphics, text)
             }
         }

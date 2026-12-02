@@ -3,7 +3,9 @@ package xyz.bluspring.unitytranslate.client.gui.screen.config.entry
 import it.unimi.dsi.fastutil.objects.Reference2IntLinkedOpenHashMap
 import xyz.bluspring.sunset.values.ConfigCategory
 import xyz.bluspring.sunset.values.ConfigValue
+import xyz.bluspring.unitytranslate.api.v2.client.gui.element.UILabel
 import xyz.bluspring.unitytranslate.api.v2.client.gui.font.FontReference
+import xyz.bluspring.unitytranslate.api.v2.display.text.MutableTextComponent
 import xyz.bluspring.unitytranslate.client.ClientPlatformProxy
 
 open class ConfigCategoryEntry(
@@ -19,12 +21,16 @@ open class ConfigCategoryEntry(
     private val storedHeights = Reference2IntLinkedOpenHashMap<ConfigEntry<*, *>>()
     private var scrollAmount = 0.0
 
+    override fun createLabel(width: Int, height: Int, component: MutableTextComponent): UILabel {
+        return UILabel(this.xPos, this.yPos + 2, component.withStyle { it.withBold(true) }, font)
+    }
+
     override fun init(width: Int, height: Int) {
         super.init(width, height)
 
-        var yOffset = 10f
+        var yOffset = 16f
         val entries = this.value.value.map {
-            val entry = fromValue(it, xPos, yPos + yOffset, minWidth, minHeight, rootKey, font)
+            val entry = fromValue(it, xPos + 8, yPos + yOffset, minWidth, minHeight, rootKey, font)
             yOffset += entry.bounds().height
 
             entry
@@ -33,7 +39,7 @@ open class ConfigCategoryEntry(
         var yPos = this.yPos
         for (entry in entries) {
             this.addChild(entry)
-            yPos += entry.bounds().height + 4
+            yPos += entry.bounds().height + 8
         }
     }
 }
