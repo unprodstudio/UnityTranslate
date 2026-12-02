@@ -1,6 +1,6 @@
 [versions]
 # https://fabricmc.net/develop/
-fabric-loom = "1.18.+"
+fabric-loom = "1.19.+"
 # https://projects.neoforged.net/neoforged/moddevgradle
 moddevgradle = "2.0.147"
 # https://codeberg.org/stonecutter/fletching-table/src/branch/main/build.gradle.kts#L18
