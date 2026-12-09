@@ -1,6 +1,7 @@
 package xyz.bluspring.unitytranslate.client.renderer.ui.minecraft
 
 import com.mojang.blaze3d.vertex.VertexConsumer
+import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.client.gui.navigation.ScreenRectangle
 import net.minecraft.client.gui.render.TextureSetup
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState
@@ -52,7 +53,9 @@ data class GradientedMeshFillRenderState(
             .setColor(this.color1)
     }
 
-    override fun pipeline(): RenderPipeline = this.pipeline
+    private val guiPipeline = GuiPipeline.of { this.pipeline }
+
+    override fun pipeline(): GuiPipeline = this.guiPipeline
     override fun textureSetup(): TextureSetup = this.textureSetup
     override fun scissorArea(): ScreenRectangle? = this.scissorArea
     override fun bounds(): ScreenRectangle? = this.bounds

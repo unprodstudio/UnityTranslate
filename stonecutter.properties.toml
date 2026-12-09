@@ -77,3 +77,11 @@ minecraft_version_range_fabric = "~26.3"
 minecraft_version_range_forge = "[26.3,26.4)"
 fabric_api = "0.161.0+26.3"
 modernnetworking_mc = "26.1.2"
+
+["26.4"]
+neoforge = "26.4.0.0-beta"
+supported_versions = "26.4"
+minecraft_version_range_fabric = "~26.4"
+minecraft_version_range_forge = "[26.4,27.1)"
+fabric_api = "0.169.2+26.4"
+modernnetworking_mc = "26.1.2"

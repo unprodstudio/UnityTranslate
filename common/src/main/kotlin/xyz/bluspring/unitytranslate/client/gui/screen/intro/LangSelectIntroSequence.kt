@@ -79,7 +79,7 @@ class LangSelectIntroSequence(parent: FirstStartupScreen) : IntroSequence(parent
                 UILabel(
                     xPos + (elementWidth / 2f),
                     yPos,
-                    TextComponent.translatable("config.unitytranslate.unitytranslate.transcriber")
+                    TextComponent.translatable("config.unitytranslate.unitytranslate_common.transcriber")
                         .withStyle { it.withUnderlined(true) },
                     font,
                     alignX = HorizontalAlign.CENTER,
@@ -92,7 +92,7 @@ class LangSelectIntroSequence(parent: FirstStartupScreen) : IntroSequence(parent
                 UILabel(
                     xPos,
                     yPos,
-                    TextComponent.translatable("config.unitytranslate.unitytranslate.transcriber").append(": "),
+                    TextComponent.translatable("config.unitytranslate.unitytranslate_common.transcriber").append(": "),
                     font,
                     alignX = HorizontalAlign.LEFT,
                     alignY = VerticalAlign.CENTER
@@ -137,7 +137,7 @@ class LangSelectIntroSequence(parent: FirstStartupScreen) : IntroSequence(parent
                 UILabel(
                     xPos + (elementWidth / 2f),
                     yPos,
-                    TextComponent.translatable("config.unitytranslate.unitytranslate.languages")
+                    TextComponent.translatable("config.unitytranslate.unitytranslate_client.languages")
                         .withStyle { it.withUnderlined(true) },
                     font,
                     alignX = HorizontalAlign.CENTER,
@@ -150,7 +150,7 @@ class LangSelectIntroSequence(parent: FirstStartupScreen) : IntroSequence(parent
                 UILabel(
                     xPos,
                     yPos - 6f,
-                    TextComponent.translatable("config.unitytranslate.unitytranslate.languages.spoken").append(": "),
+                    TextComponent.translatable("config.unitytranslate.unitytranslate_client.languages.spoken").append(": "),
                     font,
                     alignX = HorizontalAlign.LEFT,
                     alignY = VerticalAlign.CENTER
@@ -193,7 +193,7 @@ class LangSelectIntroSequence(parent: FirstStartupScreen) : IntroSequence(parent
                     UILabel(
                         xPos,
                         yPos + offset - 6f,
-                        TextComponent.translatable("config.unitytranslate.unitytranslate.languages.$id").append(": "),
+                        TextComponent.translatable("config.unitytranslate.unitytranslate_client.languages.$id").append(": "),
                         font,
                         alignX = HorizontalAlign.LEFT,
                         alignY = VerticalAlign.CENTER

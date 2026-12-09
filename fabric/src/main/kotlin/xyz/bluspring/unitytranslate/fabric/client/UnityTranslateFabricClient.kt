@@ -10,12 +10,12 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.TitleScreen
 import xyz.bluspring.unitytranslate.UnityTranslate
-import xyz.bluspring.unitytranslate.client.ClientPlatformProxy
 import xyz.bluspring.unitytranslate.client.UnityTranslateClient
 import xyz.bluspring.unitytranslate.client.UnityTranslateMCClient
 import xyz.bluspring.unitytranslate.client.gui.LogoTransitionOverlay
 import xyz.bluspring.unitytranslate.client.renderer.UnityTranslateGui
 import xyz.bluspring.unitytranslate.client.renderer.ui.MinecraftUIGraphics
+import xyz.bluspring.unitytranslate.client.ClientPlatformProxy
 
 class UnityTranslateFabricClient : ClientModInitializer {
     //? if >= 26.2 {
@@ -26,10 +26,19 @@ class UnityTranslateFabricClient : ClientModInitializer {
     override fun onInitializeClient() {
         UnityTranslateClient.init()
 
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, UnityTranslate.id("transcript_boxes")) { graphics, deltaTracker ->
-            val mouse = Minecraft.getInstance().mouseHandler
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, UnityTranslate.id("transcript_boxes")) { graphics/*? if < 26.4 {*//*, deltaTracker*//*? }*/ ->
             val g = MinecraftUIGraphics(graphics)
-            UnityTranslateGui.submit(g, deltaTracker.getGameTimeDeltaPartialTick(true), mouse.xpos() / ClientPlatformProxy.instance.guiScale, mouse.ypos() / ClientPlatformProxy.instance.guiScale)
+            //? if >= 26.4 {
+            val a = graphics.partialTicks()
+            val mouseX = graphics.mouseX().toDouble()
+            val mouseY = graphics.mouseY().toDouble()
+            //? } else {
+            /*val a = deltaTracker.getGameTimeDeltaPartialTick(true)
+            val mouse = Minecraft.getInstance().mouseHandler
+            val mouseX = mouse.xpos() / ClientPlatformProxy.instance.guiScale
+            val mouseY = mouse.ypos() / ClientPlatformProxy.instance.guiScale
+            *///? }
+            UnityTranslateGui.submit(g, a, mouseX, mouseY)
             g.flushLastLayer()
         }
 

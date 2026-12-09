@@ -105,7 +105,19 @@ class ConfigSection(val parent: UnityTranslateConfigScreen, val id: String, val 
 
         graphics.pushMatrix()
         graphics.translate(0f, 8f)
-        super.submit(graphics, partialTick, mouseX, mouseY)
+        super.submit(graphics, partialTick, mouseX, mouseY - 8)
         graphics.popMatrix()
+    }
+
+    override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
+        return super.mouseClicked(mouseX, mouseY - 8, button)
+    }
+
+    override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
+        return super.mouseReleased(mouseX, mouseY - 8, button)
+    }
+
+    override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
+        return super.mouseScrolled(mouseX, mouseY - 8, scrollX, scrollY)
     }
 }

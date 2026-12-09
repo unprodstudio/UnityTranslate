@@ -1,6 +1,5 @@
 package xyz.bluspring.unitytranslate.client.gui.screen
 
-import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.CharacterEvent
@@ -12,9 +11,12 @@ import xyz.bluspring.unitytranslate.client.renderer.ui.MinecraftUIGraphics
 import xyz.bluspring.unitytranslate.minecraft.scancode
 
 class WrappedUTScreen(val actualScreen: UTScreen, private val parent: Screen? = null) : Screen(Component.empty()) {
-    override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+    override fun extractBackground(graphics: GuiGraphicsExtractor,
+                                    //? if < 26.4
+                                   //mouseX: Int, mouseY: Int, a: Float
+    ) {
         if (this.minecraft.level == null) {
-            this.extractPanorama(graphics, a)
+            this.extractPanorama(graphics/*? if < 26.4 {*//*, a*//*? }*/)
         }
 
         this.extractBlurredBackground(graphics)
@@ -31,10 +33,20 @@ class WrappedUTScreen(val actualScreen: UTScreen, private val parent: Screen? = 
         actualScreen.tick()
     }
 
-    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
-        super.extractRenderState(graphics, mouseX, mouseY, a)
+    override fun extractRenderState(graphics: GuiGraphicsExtractor,
+                                    //? if < 26.4
+                                    //mouseX: Int, mouseY: Int, a: Float
+    ) {
+        super.extractRenderState(graphics, /*? if < 26.4 {*//*, mouseX, mouseY, a*//*? }*/)
         val g = MinecraftUIGraphics(graphics)
-        actualScreen.submit(g, Minecraft.getInstance().deltaTracker.getGameTimeDeltaPartialTick(true), mouseX, mouseY)
+
+        //? if >= 26.4 {
+        val mouseX = graphics.mouseX()
+        val mouseY = graphics.mouseY()
+        val a = graphics.partialTicks()
+        //? }
+
+        actualScreen.submit(g, a, mouseX, mouseY)
         g.flushLastLayer()
     }
 

@@ -9,7 +9,7 @@ setupCommonUnmodded("shared", javaVersion = 17)
 dependencies {
     api(project(":api"))
     api(libs.bundles.kotlin)
-    api(libs.datafixerupper.get())
+    api(libs.datafixerupper)
     api(libs.modernnetworking.api)
     compileOnly(libs.netty)
 }

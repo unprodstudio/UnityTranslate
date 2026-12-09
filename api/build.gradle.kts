@@ -11,8 +11,8 @@ val stubs by sourceSets.creating
 dependencies {
     api(libs.bundles.kotlin)
     api(libs.slf4j.api.get())
-    api(libs.datafixerupper.get())
-    "stubsApi"(libs.datafixerupper.get())
+    api(libs.datafixerupper)
+    "stubsApi"(libs.datafixerupper)
     api(libs.unitytranslatelib.get())
     api(libs.joml)
     api(libs.modernnetworking.api)

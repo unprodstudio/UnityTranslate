@@ -13,7 +13,7 @@ plugins {
     id("multiplatform")
 }
 
-stonecutter active "26.3"
+stonecutter active "26.4"
 
 allprojects {
     apply(plugin = "idea")

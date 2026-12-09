@@ -44,9 +44,9 @@ abstract class MinecraftClientPlatformProxy : Blaze3DClientPlatformProxy() {
     override val renderThread: Thread
         get() = Minecraft.getInstance().runningThread
     override val mouseX: Double
-        get() = Minecraft.getInstance().mouseHandler.xpos()
+        get() = Minecraft.getInstance().mouseHandler.getScaledXPos(Minecraft.getInstance().window)
     override val mouseY: Double
-        get() = Minecraft.getInstance().mouseHandler.ypos()
+        get() = Minecraft.getInstance().mouseHandler.getScaledYPos(Minecraft.getInstance().window)
     override val windowWidth: Int
         get() = Minecraft.getInstance().window.width
     override val windowHeight: Int

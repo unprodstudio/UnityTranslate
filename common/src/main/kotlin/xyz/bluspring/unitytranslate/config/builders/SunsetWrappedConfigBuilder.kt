@@ -28,7 +28,7 @@ class SunsetWrappedConfigBuilder(val wrapped: SunsetConfig.CategoryBuilder) : Co
         this.validator = validator
     }
 
-    override fun <T> value(
+    override fun <T : Any> value(
         id: String,
         codec: Codec<T>,
         property: KMutableProperty<T>,
@@ -46,7 +46,7 @@ class SunsetWrappedConfigBuilder(val wrapped: SunsetConfig.CategoryBuilder) : Co
         )
     }
 
-    override fun <T> listValue(
+    override fun <T : Any> listValue(
         id: String,
         codec: Codec<T>,
         property: KMutableProperty<MutableList<T>>,

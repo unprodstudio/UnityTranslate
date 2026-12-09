@@ -35,6 +35,11 @@ if (stonecutter.eval(mcVersion, "<=1.20.1")) {
     }
 }
 
+// fuck off
+tasks.named("createMinecraftArtifacts") {
+    dependsOn(":common:${stonecutter.current.project}:stonecutterGenerate")
+}
+
 setupCommon("common")
 setupCommonModDev("common")
 

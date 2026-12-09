@@ -2,7 +2,7 @@ package xyz.bluspring.unitytranslate.client.renderer.ui
 
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.font.TextRenderable
-import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.client.renderer.pipeline.RenderPipelines
 import net.minecraft.util.LightCoordsUtil
 import net.minecraft.util.Mth
 import org.joml.Matrix3x2f
@@ -15,6 +15,8 @@ import xyz.bluspring.unitytranslate.api.v2.client.util.ScreenRectangle
 import xyz.bluspring.unitytranslate.api.v2.display.text.TextComponent
 import xyz.bluspring.unitytranslate.client.ClientPlatformProxy
 import xyz.bluspring.unitytranslate.client.renderer.BatchedGuiRenderer
+import xyz.bluspring.unitytranslate.client.renderer.GUI
+import xyz.bluspring.unitytranslate.client.renderer.GUI_TEXTURED
 import xyz.bluspring.unitytranslate.client.renderer.ui.awt.AWTBackedUIGraphics
 import xyz.bluspring.unitytranslate.client.renderer.ui.font.MinecraftFontReference
 import xyz.bluspring.unitytranslate.client.renderer.ui.font.SmoothFontReference
@@ -88,7 +90,7 @@ class BatchedUIGraphics(private val layer: BatchedGuiRenderer.DrawLayer) : AWTBa
                 }
 
                 private fun accept(glyph: TextRenderable) {
-                    val consumer = BatchedGuiRenderer.getBuffer(glyph.guiPipeline(), textures = listOf(
+                    val consumer = BatchedGuiRenderer.getBuffer(glyph.guiPipeline().pipeline(), textures = listOf(
                         BatchedGuiRenderer.Texture("Sampler0", glyph.textureView())
                     ), scissor = currentScissor, layer = this@BatchedUIGraphics.layer)
                     glyph.render(matrixStack.peek(), consumer, LightCoordsUtil.FULL_BRIGHT, false)

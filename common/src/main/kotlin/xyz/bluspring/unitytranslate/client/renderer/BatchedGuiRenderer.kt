@@ -14,6 +14,9 @@ import xyz.bluspring.unitytranslate.client.ClientPlatformProxy
 import java.nio.ByteBuffer
 import java.util.*
 
+//? if >= 26.4
+import net.minecraft.client.renderer.RenderPassLayouts
+
 object BatchedGuiRenderer {
     private val bufferBuilders = WeakHashMap<QueuedDraw, ByteBufferBuilder>()
     private val gameBuffers = mutableMapOf<QueuedDraw, BufferBuilder>()
@@ -24,7 +27,7 @@ object BatchedGuiRenderer {
     @JvmStatic @JvmOverloads
     fun getBuffer(type: RenderType, scissor: ScreenRectangle? = null, layer: DrawLayer = DrawLayer.IN_GAME): VertexConsumer {
         val prepared = type.prepare()
-        val draw = QueuedDraw(RenderSetupInfo(prepared.pipeline, prepared.textures.map {
+        val draw = QueuedDraw(RenderSetupInfo(prepared.pipelineProvider.apply(null)!!, prepared.textures.map {
             Texture(it.name, it.textureView, it.sampler)
         }), scissor, layer)
         return layer.buffers.computeIfAbsent(draw) {
@@ -72,7 +75,10 @@ object BatchedGuiRenderer {
         val dynamicTransforms = RenderSystem.getDynamicUniforms().writeTransform(Matrix4f().setTranslation(0f, 0f, -11000f))
 
         RenderSystem.getDevice().createCommandEncoder()
-            .createRenderPass({ "UnityTranslate GUI Renderer" }, framebuffer.colorTextureView!!, Optional.empty(), if (framebuffer.useDepth) framebuffer.depthTextureView!! else null,
+            .createRenderPass({ "UnityTranslate GUI Renderer" },
+                //? if >= 26.4
+                if (framebuffer.useDepth) RenderPassLayouts.COLOR_DEPTH else RenderPassLayouts.COLOR_ONLY,
+                framebuffer.colorTextureView!!, Optional.empty(), if (framebuffer.useDepth) framebuffer.depthTextureView!! else null,
                 OptionalDouble.empty())
             .use { renderPass ->
                 RenderSystem.bindDefaultUniforms(renderPass)
@@ -87,13 +93,18 @@ object BatchedGuiRenderer {
 
                     RenderSystem.getDevice().createBuffer({ "UnityTranslate Vertex Buffer $index" }, BufferType.VERTICES, buffer.vertexBuffer())
                         .use { vertexBuffer ->
-                            RenderSystem.getDevice().createBuffer({ "UnityTranslate Index Buffer $index" }, BufferType.INDICES, buffer.indexBuffer() ?: run {
+                            //? if < 26.4 {
+                            /*RenderSystem.getDevice().createBuffer({ "UnityTranslate Index Buffer $index" }, BufferType.INDICES, buffer.indexBuffer() ?: run {
                                 buffer.sortQuads(this.getBufferBuilder(draw), RenderSystem.getProjectionType().vertexSorting())
                                 buffer.indexBuffer()!!
                             }).use { indexBuffer ->
+                            *///? } else {
+                            run {
+                            //? }
                                 renderPass.setPipeline(draw.setup.pipeline)
                                 renderPass.setVertexBuffer(0, vertexBuffer.slice())
-                                renderPass.setIndexBuffer(indexBuffer, buffer.drawState().indexType)
+                                //? if < 26.4
+                                //renderPass.setIndexBuffer(indexBuffer, buffer.drawState().indexType)
 
                                 val scissorArea = draw.scissorArea
                                 if (scissorArea != null) {

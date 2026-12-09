@@ -9,6 +9,7 @@ import xyz.bluspring.unitytranslate.client.ClientPlatformProxy
 import xyz.bluspring.unitytranslate.client.renderer.GpuFormat
 import xyz.bluspring.unitytranslate.client.renderer.GpuTexture
 import xyz.bluspring.unitytranslate.client.renderer.ui.texture.DirectTextureReference
+import xyz.bluspring.unitytranslate.client.renderer.writeToTexture
 import java.awt.image.BufferedImage
 import java.awt.image.DataBufferInt
 import java.util.*

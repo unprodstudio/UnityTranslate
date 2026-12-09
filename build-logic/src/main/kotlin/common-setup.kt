@@ -140,6 +140,7 @@ fun Project.setupCommonUnmodded(module: String, commonProj: Project? = null, jav
         jvmToolchain(javaVersion)
         compilerOptions {
             freeCompilerArgs.add("-Xexplicit-backing-fields") // idk it was yelling at me otherwise
+            freeCompilerArgs.add("-Xcompanion-blocks-and-extensions")
         }
     }
 

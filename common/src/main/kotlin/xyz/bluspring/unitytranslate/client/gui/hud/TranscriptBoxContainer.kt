@@ -1,7 +1,7 @@
 package xyz.bluspring.unitytranslate.client.gui.hud
 
 import kotlinx.coroutines.runBlocking
-import net.minecraft.util.Mth
+import org.joml.Math
 import xyz.bluspring.unitytranslate.UnityTranslateApiImpl
 import xyz.bluspring.unitytranslate.api.v2.Language
 import xyz.bluspring.unitytranslate.api.v2.UnityTranslateApi
@@ -167,7 +167,7 @@ class TranscriptBoxContainer(var holder: TranscriptHolder, val config: Transcrip
             val timeLived = time - transcript.timeUpdated
 
             val fadeMultiplier = if (timeLived >= this.config.msToLive)
-                1f - Mth.clamp((timeLived.ticks - this.config.msToLive.ticks - partialTick) / fadeTicks.toFloat(), 0f, 1f)
+                1f - Math.clamp((timeLived.ticks - this.config.msToLive.ticks - partialTick) / fadeTicks.toFloat(), 0f, 1f)
             else 1f
 
             for (sequence in font.split(text, this.width.toInt() - 4).reversed()) {
@@ -257,8 +257,8 @@ class TranscriptBoxContainer(var holder: TranscriptHolder, val config: Transcrip
 
                     this.width = (modified[ScreenDirection.RIGHT]!! - modified[ScreenDirection.LEFT]!!).toFloat().coerceAtLeast(2f)
                     this.height = (modified[ScreenDirection.DOWN]!! - modified[ScreenDirection.UP]!!).toFloat().coerceAtLeast(2f)
-                    this.x = Mth.clamp(modified[ScreenDirection.LEFT]!!, 0, screenWidth).toFloat()
-                    this.y = Mth.clamp(modified[ScreenDirection.UP]!!, 0, screenHeight).toFloat()
+                    this.x = Math.clamp(modified[ScreenDirection.LEFT]!!, 0, screenWidth).toFloat()
+                    this.y = Math.clamp(modified[ScreenDirection.UP]!!, 0, screenHeight).toFloat()
 
                     if (this.x + this.width > screenWidth) {
                         if (this.movingDirections.contains(ScreenDirection.LEFT))

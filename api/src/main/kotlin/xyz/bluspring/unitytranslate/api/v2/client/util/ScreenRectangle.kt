@@ -89,6 +89,10 @@ data class ScreenRectangle(
         return ScreenRectangle(floor(minX).toInt(), floor(minY).toInt(), ceil(maxX - minX).toInt(), ceil(maxY - minY).toInt())
     }
 
+    fun offset(tx: Int, ty: Int): ScreenRectangle {
+        return ScreenRectangle(this.x + tx, this.y + ty, this.width, this.height)
+    }
+
     companion object {
         @JvmField val EMPTY = ScreenRectangle(0, 0, 0, 0)
     }

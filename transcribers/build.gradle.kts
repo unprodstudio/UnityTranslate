@@ -1,4 +1,4 @@
-import org.jetbrains.kotlin.gradle.dsl.KotlinProjectExtension
+import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 
 subprojects {
     apply(plugin = "java")
@@ -17,8 +17,12 @@ subprojects {
         sourceCompatibility = java
     }
 
-    project.extensions.configure<KotlinProjectExtension>("kotlin") {
+    project.extensions.configure<KotlinJvmProjectExtension>("kotlin") {
         jvmToolchain(17)
+        compilerOptions {
+            freeCompilerArgs.add("-Xexplicit-backing-fields") // idk it was yelling at me otherwise
+            freeCompilerArgs.add("-Xcompanion-blocks-and-extensions")
+        }
     }
 
     tasks {

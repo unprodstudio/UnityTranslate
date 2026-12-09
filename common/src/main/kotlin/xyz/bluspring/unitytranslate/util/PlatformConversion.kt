@@ -52,7 +52,7 @@ object PlatformConversion {
     fun FormattedText.asUnityTranslate(): TextComponent = buildOrCached {
         val mainText = TextComponent.empty()
 
-        this.visit({ style, text ->
+        this.visitUnbounded({ style, text ->
             mainText.append(TextComponent.literal(text).withStyle(style.asUnityTranslate()))
 
             Optional.empty()

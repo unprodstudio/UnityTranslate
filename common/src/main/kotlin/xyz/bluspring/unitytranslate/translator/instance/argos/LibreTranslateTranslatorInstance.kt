@@ -8,8 +8,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.minecraft.util.HttpUtil
-import net.minecraft.util.Mth
 import net.minecraft.util.Util
+import org.joml.Math
 import org.slf4j.LoggerFactory
 import xyz.bluspring.unitytranslate.PlatformProxy
 import xyz.bluspring.unitytranslate.UnityTranslate
@@ -201,7 +201,7 @@ object LibreTranslateTranslatorInstance : TranslatorInstance() {
             "--port",
             "$port",
             "--threads",
-            "${Mth.clamp(this.legacyThreads, 1, Runtime.getRuntime().availableProcessors())}",
+            "${Math.clamp(this.legacyThreads, 1, Runtime.getRuntime().availableProcessors())}",
             "--disable-web-ui",
             "--disable-files-translation"
         ))

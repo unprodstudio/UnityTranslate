@@ -6,12 +6,17 @@ import xyz.bluspring.sunset.SunsetConfig
 import xyz.bluspring.unitytranslate.UnityTranslateApiImpl
 import xyz.bluspring.unitytranslate.api.v2.UnityTranslateApi
 import xyz.bluspring.unitytranslate.api.v2.client.gui.UIGraphics
+import xyz.bluspring.unitytranslate.api.v2.client.gui.element.MovableUIElement
 import xyz.bluspring.unitytranslate.api.v2.client.gui.screen.UTScreen
 import xyz.bluspring.unitytranslate.api.v2.util.ARGBHelper
 import xyz.bluspring.unitytranslate.api.v2.util.ARGBHelper.withAlpha
 
 class UnityTranslateConfigScreen : UTScreen() {
-    private val sections = mutableListOf<ConfigSection>()
+    private val sections = mutableListOf<MovableUIElement<ConfigSection>>()
+
+    private operator fun MutableList<MovableUIElement<ConfigSection>>.plusAssign(section: ConfigSection) {
+        this += MovableUIElement(section)
+    }
 
     val focused = ReferenceArraySet<ConfigSection>()
     val queuedTasks = mutableMapOf<String, Deferred<*>>()
@@ -44,7 +49,7 @@ class UnityTranslateConfigScreen : UTScreen() {
 
         val font = UnityTranslateApi.instance.client.defaultFont
 
-        val sectionHeight = this.sections.sumOf { it.calculateSidebarHeight(font).toDouble() + 8.0 }.toFloat() + 16f // Kotlin why do you not permit floats in this?
+        val sectionHeight = this.sections.sumOf { it.wrapped.calculateSidebarHeight(font).toDouble() + 8.0 }.toFloat() + 16f // Kotlin why do you not permit floats in this?
 
         graphics.pushMatrix()
         if (sectionHeight < graphics.height)
@@ -53,7 +58,7 @@ class UnityTranslateConfigScreen : UTScreen() {
         var offsetY = 0f
         for (section in this.sections) {
             offsetY += 8f
-            offsetY = section.submitSidebar(graphics, font, partialTick, offsetY)
+            offsetY = section.wrapped.submitSidebar(graphics, font, partialTick, offsetY)
         }
 
         graphics.popMatrix()

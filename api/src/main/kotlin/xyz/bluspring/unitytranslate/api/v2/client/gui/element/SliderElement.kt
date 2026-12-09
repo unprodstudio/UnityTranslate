@@ -72,7 +72,7 @@ class SliderElement<T : Number>(
             trackMatrix.bottomLeft.multiplyAlpha(this.opacity), trackMatrix.bottomRight.multiplyAlpha(this.opacity)
         )
 
-        graphics.fill(this.x + 2, this.y + 3 + 2, this.x + ((this.width - 1) * normalized), this.y + this.height - 3 - 2,
+        graphics.fill(this.x + 1, this.y + 3 + 1, this.x + ((this.width - 1) * normalized), this.y + this.height - 3 - 1,
             trackFillMatrix.topLeft.multiplyAlpha(this.opacity), trackFillMatrix.topRight.multiplyAlpha(this.opacity),
             trackFillMatrix.bottomLeft.multiplyAlpha(this.opacity), trackFillMatrix.bottomRight.multiplyAlpha(this.opacity)
         )

@@ -31,7 +31,7 @@ allprojects {
         implementation(libs.bundles.kotlin)
         shadedDep(libs.bundles.kotlin)
 
-        shadedDep(implementation(libs.datafixerupper.get())!!)
+        shadedDep(implementation(libs.datafixerupper.standalone.get())!!)
 
         implementation(libs.bundles.logging)
         shadedDep(libs.bundles.logging)
@@ -43,7 +43,7 @@ dependencies {
 
     minecraft("com.mojang:minecraft:${libs.versions.minecraft.standalone.get()}")
 
-    shadedDep(implementation(project(":common:26.3")) {
+    shadedDep(implementation(project(":common:26.4")) {
         isTransitive = false
     })
 

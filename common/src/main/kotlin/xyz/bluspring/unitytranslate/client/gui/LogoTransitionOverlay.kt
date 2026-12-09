@@ -1,6 +1,7 @@
 package xyz.bluspring.unitytranslate.client.gui
 
 import net.minecraft.util.Mth
+import org.joml.Math
 import xyz.bluspring.unitytranslate.UnityTranslate
 import xyz.bluspring.unitytranslate.api.v2.client.gui.UIGraphics
 import xyz.bluspring.unitytranslate.api.v2.client.theme.ThemeConfig
@@ -36,7 +37,7 @@ object LogoTransitionOverlay {
         val minSize = 80f
         val maxSize = max(graphics.width, graphics.height).toFloat() + 512f
         val delta = ((this.currentTick + partialTick) / TRANSITION_TIME.toFloat()).coerceAtMost(1f)
-        val size = Mth.clamp(Mth.lerp(CommonEasing.EASE_IN_CUBIC.getValue(delta), maxSize, minSize), minSize, maxSize)
+        val size = Math.clamp(Mth.lerp(CommonEasing.EASE_IN_CUBIC.getValue(delta), maxSize, minSize), minSize, maxSize)
 
         val matrix = ColorConfig.separateMatrix(ThemeConfig.mainBackground)
         graphics.fill(0f, 0f, graphics.width.toFloat(), graphics.height.toFloat(),

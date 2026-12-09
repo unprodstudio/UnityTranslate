@@ -9,7 +9,7 @@ setupCommonUnmodded("relay", javaVersion = 25)
 dependencies {
     api(project(":shared"))
     api(libs.bundles.kotlin)
-    api(libs.datafixerupper.get())
+    api(libs.datafixerupper)
     api(libs.netty)
     api(libs.modernnetworking.api)
     api(libs.sunset)

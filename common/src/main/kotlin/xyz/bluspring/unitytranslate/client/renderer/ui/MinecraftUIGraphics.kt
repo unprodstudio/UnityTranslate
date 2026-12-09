@@ -4,7 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.navigation.ScreenRectangle
 import net.minecraft.client.gui.render.TextureSetup
-import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.client.renderer.pipeline.RenderPipelines
 import net.minecraft.client.renderer.state.gui.GuiRenderState
 import net.minecraft.util.Mth
 import org.joml.Matrix3x2f
@@ -14,6 +14,8 @@ import xyz.bluspring.unitytranslate.api.v2.client.gui.font.FontReference
 import xyz.bluspring.unitytranslate.api.v2.display.text.TextComponent
 import xyz.bluspring.unitytranslate.client.ClientPlatformProxy
 import xyz.bluspring.unitytranslate.client.renderer.FilterMode
+import xyz.bluspring.unitytranslate.client.renderer.GUI
+import xyz.bluspring.unitytranslate.client.renderer.GUI_TEXTURED
 import xyz.bluspring.unitytranslate.client.renderer.ui.awt.AWTBackedUIGraphics
 import xyz.bluspring.unitytranslate.client.renderer.ui.font.MinecraftFontReference
 import xyz.bluspring.unitytranslate.client.renderer.ui.font.SmoothFontReference

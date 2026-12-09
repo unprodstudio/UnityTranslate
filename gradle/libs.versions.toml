@@ -2,34 +2,35 @@
 # https://fabricmc.net/develop/
 fabric-loom = "1.19.+"
 # https://projects.neoforged.net/neoforged/moddevgradle
-moddevgradle = "2.0.147"
+moddevgradle = "2.0.149"
 # https://codeberg.org/stonecutter/fletching-table/src/branch/main/build.gradle.kts#L18
 fletching-table = "0.1.0-alpha.22"
 # https://stonecutter.kikugie.dev/
-stonecutter = "0.9.+"
+stonecutter = "0.10.+"
 # https://github.com/GradleUp/shadow/releases
 shadow = "9.6.1"
 # https://github.com/modmuss50/mod-publish-plugin/blob/main/build.gradle.kts#L13
 mod-publish = "2.2.1"
 
-minecraft-standalone = "26.3" # The MC version for the standalone JAR
-datafixerupper = "10.0.21" # When updating MC for standalone, make sure to bump this too!
+minecraft-standalone = "26.4" # The MC version for the standalone JAR
+datafixerupper = "10.0.21" # don't touch this, it still supports Java 17
+datafixerupper-standalone = "11.0.22" # When updating MC for standalone, make sure to bump this too!
 
 # https://github.com/FabricMC/Mixin/blob/main/gradle.properties#L7
 mixin = "0.8.7"
 # https://github.com/LlamaLad7/MixinExtras/releases
-mixinextras = "0.5.4"
+mixinextras = "0.5.5"
 
 # https://fabricmc.net/develop/
-fabric-loader = "0.19.5"
+fabric-loader = "0.20.1"
 # https://modrinth.com/mod/fabric-language-kotlin/versions
-fabric-kotlin = "1.14.1+kotlin.2.4.20"
+fabric-kotlin = "1.14.4+kotlin.2.5.0"
 
 # https://modrinth.com/mod/kotlin-lang-forge/versions
-kotlinlangforge = "2.14.1-k2.4.20"
+kotlinlangforge = "2.20.2-k2.5.0"
 
 # https://kotlinlang.org/docs/releases.html
-kotlin = "2.4.20"
+kotlin = "2.5.0"
 kotlinx-coroutines = "1.11.0"
 kotlinx-serialization = "1.11.0"
 
@@ -47,7 +48,7 @@ unitytranslatelib = "1.0.0"
 application-audio-capture = "1.0.0"
 
 # https://modrinth.com/mod/talk-balloons/versions
-talk-balloons = "1.6.3"
+talk-balloons = "1.6.7"
 
 # https://modrinth.com/mod/modernnetworking/versions
 modernnetworking = "2.0.1"
@@ -56,10 +57,10 @@ modernnetworking = "2.0.1"
 sunset = "1.2.0"
 
 # https://maven.maxhenkel.de/#/releases/de/maxhenkel/voicechat/voicechat-api
-voicechat-api = "2.6.13"
+voicechat-api = "2.6.27"
 
 # https://plasmovoice.com/docs/api/
-plasmo-api = "2.1.13"
+plasmo-api = "2.2.0"
 
 # https://mvn.devos.one/#/releases/io/nayuki/flac-library-java
 flac-java = "1.4.1"
@@ -73,7 +74,7 @@ jna = "5.19.1"
 joml = "1.10.8"
 
 # https://mvnrepository.com/artifact/io.netty/netty-all
-netty = "4.2.18.Final"
+netty = "4.2.19.Final"
 
 # https://mvnrepository.com/artifact/tech.kwik/kwik
 kwik = "0.12.3"
@@ -109,6 +110,7 @@ log4j-core = { module = "org.apache.logging.log4j:log4j-core", version.ref = "lo
 terminalconsoleappender = { module = "net.minecrell:terminalconsoleappender", version.ref = "terminalconsoleappender" }
 
 datafixerupper = { module = "com.mojang:datafixerupper", version.ref = "datafixerupper" }
+datafixerupper-standalone = { module = "com.mojang:datafixerupper", version.ref = "datafixerupper-standalone" }
 
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 

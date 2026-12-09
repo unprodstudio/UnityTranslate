@@ -47,7 +47,7 @@ dependencies {
     api(libs.mixinextras.fabric)
     annotationProcessor(libs.mixinextras.fabric)
     moddedApi("net.fabricmc.fabric-api:fabric-api:${property("fabric_api")}")
-    moddedApi(fletchingTable.modrinth("modmenu", stonecutter.current.version, "fabric"))
+    moddedApi(fletchingTable.modrinth("modmenu", "${stonecutter.current.version} ${stonecutter.current.version}-rc-1", "fabric"))
 
     api(libs.application.audio.capture)
 
