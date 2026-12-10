@@ -437,7 +437,7 @@
     "config.unitytranslate.unitytranslate_common.translator.batch_size": "Batch Size",
     "config.unitytranslate.unitytranslate_common.translator.delay_between_batches": "Delay Between Batches",
     "config.unitytranslate.unitytranslate_common.translator.max_translation_words": "Max Translation Words",
-    "config.unitytranslate.unitytranslate_common.translator.max_translation timeout": "Max Translation Timeout",
+    "config.unitytranslate.unitytranslate_common.translator.max_translation_timeout": "Max Translation Timeout",
     "config.unitytranslate.unitytranslate_common.translator.instances": "Translation Instances",
 
     "config.unitytranslate.language.error.transcriber.unsupported": "The \"%s\" transcriber does not support this language!",
