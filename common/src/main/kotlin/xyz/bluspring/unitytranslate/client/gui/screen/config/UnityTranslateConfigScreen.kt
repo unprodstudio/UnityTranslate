@@ -39,6 +39,10 @@ class UnityTranslateConfigScreen : UTScreen() {
         }
 
         this.sections += ConfigSection(this, "plugins", pluginConfigs)
+
+        for (element in this.sections) {
+            element.setup(width, height)
+        }
     }
 
     override fun submit(graphics: UIGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {

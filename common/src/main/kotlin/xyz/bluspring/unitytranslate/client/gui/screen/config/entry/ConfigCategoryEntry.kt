@@ -22,7 +22,7 @@ open class ConfigCategoryEntry(
     private var scrollAmount = 0.0
 
     override fun createLabel(width: Int, height: Int, component: MutableTextComponent): UILabel {
-        return UILabel(this.xPos, this.yPos + 2, component.withStyle { it.withBold(true) }, font)
+        return UILabel(this.xPos, this.yPos + 2, component.withStyle { it.withBold(true) }, font, maxWidth = width)
     }
 
     override fun init(width: Int, height: Int) {
@@ -31,7 +31,7 @@ open class ConfigCategoryEntry(
         var yOffset = 16f
         val entries = this.value.value.map {
             val entry = fromValue(it, xPos + 8, yPos + yOffset, minWidth, minHeight, rootKey, font)
-            yOffset += entry.bounds().height + 4
+            yOffset += entry.getBounds(width, height).height + 4
 
             entry
         }
@@ -39,7 +39,7 @@ open class ConfigCategoryEntry(
         var yPos = this.yPos
         for (entry in entries) {
             this.addChild(entry)
-            yPos += entry.bounds().height + 8
+            yPos += entry.getBounds(width, height).height + 8
         }
     }
 }

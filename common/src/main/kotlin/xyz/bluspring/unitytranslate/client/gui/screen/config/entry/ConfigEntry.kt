@@ -48,11 +48,11 @@ abstract class ConfigEntry<E, T : ConfigValue<E>>(
 
     override fun init(width: Int, height: Int) {
         super.init(width, height)
-        this.label = this.addChild(createLabel(width, height, TextComponent.translatable("$rootKey${this.value.fullId}")))
+        this.label = this.addChild(createLabel(width - this.minWidth.toInt(), height, TextComponent.translatable("$rootKey${this.value.fullId}")))
     }
 
     protected open fun createLabel(width: Int, height: Int, component: MutableTextComponent): UILabel {
-        return UILabel(this.xPos, this.yPos, component.append(": "), font)
+        return UILabel(this.xPos, this.yPos, component.append(": "), font, maxWidth = width / 2)
     }
 
     override fun bounds(screenWidth: Int, screenHeight: Int): ScreenRectangle {

@@ -26,7 +26,7 @@ class ConfigSection(val parent: UnityTranslateConfigScreen, val id: String, val 
         for (config in this.config) {
             for (value in config.rootCategory.value) {
                 val entry = ConfigEntry.fromValue(value, SIDEBAR_WIDTH + 12f, offsetY, 100f, font.lineHeight.toFloat(), "config.unitytranslate.$id", font)
-                offsetY += entry.bounds().height + 4
+                offsetY += entry.getBounds(width, height).height + 4
 
                 this.addChild(entry)
             }
