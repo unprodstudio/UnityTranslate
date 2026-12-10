@@ -66,6 +66,7 @@ abstract class ConfigEntry<E, T : ConfigValue<E>>(
             this.isFocused = true
             this.label.color = ThemeConfig.configEntryTextFocused
         } else {
+            this.isFocused = false
             this.label.color = ThemeConfig.configEntryText
         }
 

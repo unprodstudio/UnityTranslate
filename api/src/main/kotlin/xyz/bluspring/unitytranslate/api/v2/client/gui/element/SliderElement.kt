@@ -23,6 +23,7 @@ class SliderElement<T : Number>(
     min: T, max: T, step: T,
     val font: FontReference,
     val visualizer: (T) -> TextComponent,
+    private val selfHandlesFocus: Boolean = true,
 ) : UIElement(), FocusableUIElement, FadeableUIElement {
     override var opacity = 1f
 
@@ -83,10 +84,12 @@ class SliderElement<T : Number>(
             notchMatrix.bottomLeft.multiplyAlpha(this.opacity), notchMatrix.bottomRight.multiplyAlpha(this.opacity)
         )
 
-        graphics.text(this.font, this.visualizer(this.property.getter.call()), this.x + this.width + 4, this.y + (this.height / 2f) - 3,
+        val text = this.visualizer(this.property.getter.call())
+        graphics.text(this.font, text, this.x - this.font.width(text) - 4, this.y + (this.height / 2f) - 3,
             (if (isFocused) ThemeConfig.sliderValueFocused else ThemeConfig.sliderValue).multiplyAlpha(this.opacity), false)
 
-        this.isFocused = this.bounds().containsPoint(mouseX, mouseY)
+        if (this.selfHandlesFocus)
+            this.isFocused = this.bounds().containsPoint(mouseX, mouseY)
     }
 
     private fun calculateCurrentValue(mouseX: Int): Float {

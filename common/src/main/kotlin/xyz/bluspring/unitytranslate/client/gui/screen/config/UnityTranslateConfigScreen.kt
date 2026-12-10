@@ -72,7 +72,7 @@ class UnityTranslateConfigScreen : UTScreen() {
             graphics.pushMatrix()
             graphics.translate(0f, offsetY)
             section.submit(graphics, partialTick, mouseX, mouseY - offsetY.toInt())
-            offsetY += section.bounds().height + 12
+            offsetY += section.bounds().height + 24
             graphics.popMatrix()
         }
 

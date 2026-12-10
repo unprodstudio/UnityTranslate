@@ -82,13 +82,13 @@ object UnityTranslateClient {
                             }
                         }
 
-                        float("top", 0f, step = 0.1f, property = TranscriptBoxConfig.Defaults.padding::top) {
+                        float("top", 0f, 32f, step = 0.1f, property = TranscriptBoxConfig.Defaults.padding::top) {
                             formatting {
                                 TextComponent.literal("${"%.1f".format(it)} px")
                             }
                         }
 
-                        float("bottom", 0f, step = 0.1f, property = TranscriptBoxConfig.Defaults.padding::bottom) {
+                        float("bottom", 0f, 32f, step = 0.1f, property = TranscriptBoxConfig.Defaults.padding::bottom) {
                             formatting {
                                 TextComponent.literal("${"%.1f".format(it)} px")
                             }

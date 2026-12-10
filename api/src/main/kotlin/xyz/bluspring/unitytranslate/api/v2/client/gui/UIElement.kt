@@ -46,11 +46,15 @@ abstract class UIElement {
         this.children.clear()
         this.init(width, height)
 
+        this.setupChildren(width, height)
+
+        this.isInitialized = true
+    }
+
+    protected open fun setupChildren(width: Int, height: Int) {
         for (element in this.children) {
             element.setup(width, height)
         }
-
-        this.isInitialized = true
     }
 
     protected fun <T : UIElement> addChild(child: T): T {

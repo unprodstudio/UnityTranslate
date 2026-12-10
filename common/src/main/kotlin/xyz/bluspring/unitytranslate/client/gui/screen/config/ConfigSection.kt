@@ -14,6 +14,10 @@ import xyz.bluspring.unitytranslate.client.gui.screen.config.entry.ConfigEntry
 import xyz.bluspring.unitytranslate.config.values.HiddenConfigValue
 
 class ConfigSection(val parent: UnityTranslateConfigScreen, val id: String, val config: Collection<SunsetConfig>) : UIElement() {
+    companion object {
+        private const val SIDEBAR_WIDTH = 175
+    }
+
     override fun init(width: Int, height: Int) {
         super.init(width, height)
         val font = ClientPlatformProxy.instance.defaultFont
@@ -21,7 +25,7 @@ class ConfigSection(val parent: UnityTranslateConfigScreen, val id: String, val 
 
         for (config in this.config) {
             for (value in config.rootCategory.value) {
-                val entry = ConfigEntry.fromValue(value, 175f + 12, offsetY, 100f, font.lineHeight.toFloat(), "config.unitytranslate.$id", font)
+                val entry = ConfigEntry.fromValue(value, SIDEBAR_WIDTH + 12f, offsetY, 100f, font.lineHeight.toFloat(), "config.unitytranslate.$id", font)
                 offsetY += entry.bounds().height + 4
 
                 this.addChild(entry)
@@ -29,8 +33,12 @@ class ConfigSection(val parent: UnityTranslateConfigScreen, val id: String, val 
         }
     }
 
+    override fun setupChildren(width: Int, height: Int) {
+        super.setupChildren(width.coerceAtMost(600), height)
+    }
+
     override fun bounds(screenWidth: Int, screenHeight: Int): ScreenRectangle {
-        return ScreenRectangle(175 + 12, 0, this.children.sumOf { it.getBounds(screenWidth, screenHeight).width }, this.children.sumOf { it.getBounds(screenWidth, screenHeight).height })
+        return ScreenRectangle(SIDEBAR_WIDTH + 12, 0, this.children.sumOf { it.getBounds(screenWidth, screenHeight).width }, this.children.sumOf { it.getBounds(screenWidth, screenHeight).height })
     }
 
     fun calculateSidebarHeight(font: FontReference): Float {
@@ -85,7 +93,7 @@ class ConfigSection(val parent: UnityTranslateConfigScreen, val id: String, val 
         var offsetY = offsetYFinal
         val distance = 1f - (((offsetX - 8f) / 16f) / 6f)
 
-        graphics.text(font, font.substr(TextComponent.translatable("config.unitytranslate.$id${value.fullId}"), 175 - offsetX), offsetX.toFloat(), offsetY,
+        graphics.text(font, font.substr(TextComponent.translatable("config.unitytranslate.$id${value.fullId}"), SIDEBAR_WIDTH - offsetX), offsetX.toFloat(), offsetY,
             ARGBHelper.colorFromFloat(1f, distance, distance, distance), true)
         offsetY += font.lineHeight + 4
 
@@ -100,12 +108,25 @@ class ConfigSection(val parent: UnityTranslateConfigScreen, val id: String, val 
     }
 
     override fun submit(graphics: UIGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
-        graphics.centeredText(ClientPlatformProxy.instance.defaultFont, TextComponent.translatable("config.unitytranslate.$id")
-            .withStyle { it.withBold(true) }, graphics.width / 2f, 0f, -1, true)
-
         graphics.pushMatrix()
         graphics.translate(0f, 8f)
-        super.submit(graphics, partialTick, mouseX, mouseY - 8)
+        graphics.centeredText(ClientPlatformProxy.instance.defaultFont, TextComponent.translatable("config.unitytranslate.$id")
+            .withStyle { it.withBold(true) }, ((graphics.width - SIDEBAR_WIDTH) / 2f) + SIDEBAR_WIDTH, 0f, -1, true)
+
+        graphics.popMatrix()
+        graphics.pushMatrix()
+
+        val viewportWidth = ClientPlatformProxy.instance.viewportWidth
+
+        if (viewportWidth >= 600) {
+            val width = viewportWidth.toFloat().coerceAtMost(600f)
+            val centerX = width / 2f
+            val xOffset = (viewportWidth / 2f) - centerX
+            graphics.translate(xOffset, 0f)
+        }
+
+        graphics.translate(0f, 16f)
+        super.submit(graphics, partialTick, mouseX, mouseY - 16)
         graphics.popMatrix()
     }
 

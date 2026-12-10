@@ -31,7 +31,7 @@ open class ConfigCategoryEntry(
         var yOffset = 16f
         val entries = this.value.value.map {
             val entry = fromValue(it, xPos + 8, yPos + yOffset, minWidth, minHeight, rootKey, font)
-            yOffset += entry.bounds().height
+            yOffset += entry.bounds().height + 4
 
             entry
         }

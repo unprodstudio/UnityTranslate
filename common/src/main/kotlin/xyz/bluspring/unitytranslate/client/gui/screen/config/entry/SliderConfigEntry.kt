@@ -17,8 +17,8 @@ class SliderConfigEntry<E : Number>(
     override fun init(width: Int, height: Int) {
         super.init(width, height)
 
-        this.addChild(SliderElement(this.xPos + this.label.bounds().width + 8, this.yPos - 7, this.minWidth, this.minHeight, this.value.property, this.value.min, this.value.max, this.value.step, this.font, (this.value.validator as ConfigValueBuilderImpl<E>).formatter ?: {
+        this.addChild(SliderElement(width - this.minWidth - 4, this.yPos - 5, this.minWidth, this.minHeight, this.value.property, this.value.min, this.value.max, this.value.step, this.font, (this.value.validator as ConfigValueBuilderImpl<E>).formatter ?: {
             TextComponent.literal(if (it is Int) "$it" else "%.2f".format(it))
-        }))
+        }, false))
     }
 }

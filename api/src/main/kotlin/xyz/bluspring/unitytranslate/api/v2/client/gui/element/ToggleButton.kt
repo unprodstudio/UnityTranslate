@@ -18,6 +18,7 @@ class ToggleButton(
     val outlineFocusedColor: ColorConfig,
     val disabledFillColor: ColorConfig,
     val enabledFillColor: ColorConfig,
+    private val selfHandlesFocus: Boolean = true,
 ) : UIElement(), FocusableUIElement, FadeableUIElement {
     override var opacity: Float = 1f
     override var isFocused = false
@@ -52,7 +53,8 @@ class ToggleButton(
             fillMatrix.bottomLeft.multiplyAlpha(this.opacity), fillMatrix.bottomRight.multiplyAlpha(this.opacity)
         )
 
-        this.isFocused = this.bounds().containsPoint(mouseX, mouseY)
+        if (this.selfHandlesFocus)
+            this.isFocused = this.bounds().containsPoint(mouseX, mouseY)
     }
 
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
