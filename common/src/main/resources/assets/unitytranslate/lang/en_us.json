@@ -34,7 +34,8 @@
     "unitytranslate.download.file": "Downloading %s",
     "unitytranslate.download.total": "%s out of %s (%s)",
 
-    "unitytranslate.transcript_box.done": "Done",
+    "unitytranslate.button.done": "Done",
+    "unitytranslate.button.reset_all": "Reset All",
     "unitytranslate.transcript_box.create": "Create Transcript Box",
 
     "unitytranslate.model.estimated.storage": "Estimated Storage Usage: %s",

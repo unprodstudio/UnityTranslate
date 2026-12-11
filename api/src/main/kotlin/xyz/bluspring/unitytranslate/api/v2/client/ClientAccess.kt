@@ -13,6 +13,7 @@ interface ClientAccess {
     val windowHeight: Int
 
     fun setScreen(screen: UTScreen?)
+    fun closeScreen()
 
     /**
      * Translates an [InputValue] to the current platform's input value.

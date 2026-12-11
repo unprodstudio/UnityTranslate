@@ -59,8 +59,8 @@ open class StackedScrollableUIElement(
     }
 
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
-        val mouseX = mouseX + scrollX
-        var mouseY = mouseY + scrollY
+        val mouseX = mouseX + scrollX - this.x
+        var mouseY = mouseY + scrollY - this.y
 
         for (element in this.children) {
             if (element.mouseClicked(mouseX, mouseY, button))
@@ -73,8 +73,8 @@ open class StackedScrollableUIElement(
     }
 
     override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
-        val mouseX = mouseX + scrollX
-        var mouseY = mouseY + scrollY
+        val mouseX = mouseX + scrollX - this.x
+        var mouseY = mouseY + scrollY - this.y
 
         for (element in this.children) {
             if (element.mouseReleased(mouseX, mouseY, button))
@@ -87,8 +87,8 @@ open class StackedScrollableUIElement(
     }
 
     override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
-        val mouseX = mouseX + scrollX
-        var mouseY = mouseY + scrollY
+        val mouseX = mouseX + scrollX - this.x
+        var mouseY = mouseY + scrollY - this.y
 
         for (element in this.children) {
             if (element.mouseScrolled(mouseX, mouseY, scrollX, scrollY))

@@ -34,6 +34,13 @@ abstract class MinecraftClientPlatformProxy : Blaze3DClientPlatformProxy() {
         }
     }
 
+    override fun closeScreen() {
+        Minecraft.getInstance().execute {
+            val screen = Minecraft.getInstance().gui.screen()
+            screen?.onClose()
+        }
+    }
+
     override val username: String
         get() = Minecraft.getInstance().user.name
 

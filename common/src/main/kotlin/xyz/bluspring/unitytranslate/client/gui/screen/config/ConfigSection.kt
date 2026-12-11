@@ -25,6 +25,9 @@ class ConfigSection(val parent: UnityTranslateConfigScreen, val id: String, val 
 
         for (config in this.config) {
             for (value in config.rootCategory.value) {
+                if (value is HiddenConfigValue)
+                    continue
+
                 val entry = ConfigEntry.fromValue(value, SIDEBAR_WIDTH + 12f, offsetY, 100f, font.lineHeight.toFloat(), "config.unitytranslate.$id", font)
                 offsetY += entry.getBounds(width, height).height + 4
 
@@ -124,8 +127,15 @@ class ConfigSection(val parent: UnityTranslateConfigScreen, val id: String, val 
     override fun submit(graphics: UIGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
         graphics.pushMatrix()
         graphics.translate(0f, 8f)
+        val centeredX = ((graphics.width - SIDEBAR_WIDTH) / 2f)
         graphics.centeredText(ClientPlatformProxy.instance.defaultFont, TextComponent.translatable("config.unitytranslate.$id")
-            .withStyle { it.withBold(true) }, ((graphics.width - SIDEBAR_WIDTH) / 2f) - 4, 0f, -1, true)
+            .withStyle { it.withBold(true) }, centeredX, 0f, -1, true)
+
+        val lineWidth = 45f
+        val lineY = 10f
+        val lineColor = ARGBHelper.color(240, 200, 200, 200)
+        graphics.fill(centeredX - lineWidth, lineY, centeredX, lineY + 1f, 0, lineColor, 0, lineColor)
+        graphics.fill(centeredX, lineY, centeredX + lineWidth, lineY + 1f, lineColor, 0, lineColor, 0)
 
         graphics.popMatrix()
         graphics.pushMatrix()

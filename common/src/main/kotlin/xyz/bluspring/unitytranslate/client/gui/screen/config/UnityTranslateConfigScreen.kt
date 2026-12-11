@@ -9,11 +9,14 @@ import xyz.bluspring.unitytranslate.api.v2.UnityTranslateApi
 import xyz.bluspring.unitytranslate.api.v2.client.gui.UIGraphics
 import xyz.bluspring.unitytranslate.api.v2.client.gui.element.MovableUIElement
 import xyz.bluspring.unitytranslate.api.v2.client.gui.element.StackedScrollableUIElement
+import xyz.bluspring.unitytranslate.api.v2.client.gui.element.UIButton
 import xyz.bluspring.unitytranslate.api.v2.client.gui.screen.UTScreen
 import xyz.bluspring.unitytranslate.api.v2.display.text.TextComponent
 import xyz.bluspring.unitytranslate.api.v2.util.ARGBHelper
 import xyz.bluspring.unitytranslate.api.v2.util.ARGBHelper.withAlpha
+import xyz.bluspring.unitytranslate.client.ClientPlatformProxy
 import xyz.bluspring.unitytranslate.client.gui.LogoTransitionOverlay
+import xyz.bluspring.unitytranslate.config.values.HiddenConfigValue
 
 class UnityTranslateConfigScreen : UTScreen() {
     private val sections = mutableListOf<MovableUIElement<ConfigSection>>()
@@ -44,7 +47,24 @@ class UnityTranslateConfigScreen : UTScreen() {
 
         this.sections += ConfigSection(this, "plugins", pluginConfigs)
 
+        val font = ClientPlatformProxy.instance.defaultFont
         this.addChild(StackedScrollableUIElement(ConfigSection.SIDEBAR_WIDTH + 4, 6, width - 175 - 4, height - 24 - 6, 24f, this.sections))
+        this.addChild(UIButton(width - 80f, height - 20f, 75f, 20f, TextComponent.translatable("unitytranslate.button.done"), font) {
+            ClientPlatformProxy.instance.closeScreen()
+        })
+
+        this.addChild(UIButton(width - 80f - 80f, height - 20f, 75f, 20f, TextComponent.translatable("unitytranslate.button.reset_all"), font) {
+            for (section in this.sections) {
+                for (config in section.wrapped.config) {
+                    for (value in config.rootCategory.value) {
+                        if (value is HiddenConfigValue)
+                            continue
+
+                        value.resetToDefault()
+                    }
+                }
+            }
+        })
     }
 
     override fun submit(graphics: UIGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
