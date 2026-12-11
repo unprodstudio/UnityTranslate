@@ -44,7 +44,7 @@ class UnityTranslateConfigScreen : UTScreen() {
 
         this.sections += ConfigSection(this, "plugins", pluginConfigs)
 
-        this.addChild(StackedScrollableUIElement(175 + 4, 6 + 10, width - 175 - 4, height - 24 - 6 - 10, 24f, this.sections))
+        this.addChild(StackedScrollableUIElement(ConfigSection.SIDEBAR_WIDTH + 4, 6, width - 175 - 4, height - 24 - 6, 24f, this.sections))
     }
 
     override fun submit(graphics: UIGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {

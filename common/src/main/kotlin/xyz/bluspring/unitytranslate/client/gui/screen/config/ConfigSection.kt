@@ -118,14 +118,14 @@ class ConfigSection(val parent: UnityTranslateConfigScreen, val id: String, val 
         }
 
         val yOffset = 16f
-        return xOffset to yOffset
+        return (xOffset - SIDEBAR_WIDTH - 4) to yOffset
     }
 
     override fun submit(graphics: UIGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
         graphics.pushMatrix()
         graphics.translate(0f, 8f)
         graphics.centeredText(ClientPlatformProxy.instance.defaultFont, TextComponent.translatable("config.unitytranslate.$id")
-            .withStyle { it.withBold(true) }, ((graphics.width - SIDEBAR_WIDTH) / 2f) + SIDEBAR_WIDTH, 0f, -1, true)
+            .withStyle { it.withBold(true) }, ((graphics.width - SIDEBAR_WIDTH) / 2f) - 4, 0f, -1, true)
 
         graphics.popMatrix()
         graphics.pushMatrix()
