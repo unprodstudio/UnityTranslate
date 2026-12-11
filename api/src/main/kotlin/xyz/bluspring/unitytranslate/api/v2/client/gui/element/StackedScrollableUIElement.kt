@@ -38,7 +38,7 @@ open class StackedScrollableUIElement(
     }
 
     override fun submit(graphics: UIGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
-        graphics.enableScissor(this.x, this.y, this.width, this.height)
+        graphics.enableScissor(0, 0, this.width, this.height)
         graphics.pushMatrix()
         graphics.translate(-scrollX, -scrollY)
 
