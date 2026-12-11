@@ -84,13 +84,18 @@ open class StackedScrollableUIElement(
     }
 
     override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
+        val mouseX = mouseX + scrollX
+        var mouseY = mouseY + scrollY
+
         for (element in this.children) {
-            if (element.mouseScrolled(mouseX - this.scrollX, mouseY - this.scrollY, scrollX, scrollY))
+            if (element.mouseScrolled(mouseX, mouseY, scrollX, scrollY))
                 return true
+
+            mouseY -= element.bounds().height + this.ySpacing
         }
 
-        this.scrollX = Math.clamp(0f, this.maxScrollX, this.scrollX - (scrollX.toFloat() * 15))
-        this.scrollY = Math.clamp(0f, this.maxScrollY, this.scrollY - (scrollY.toFloat() * 15))
+        this.scrollX = Math.clamp(0f, this.maxScrollX, this.scrollX - (scrollX.toFloat() * ScrollableUIElement.SCROLL_MULTIPLIER))
+        this.scrollY = Math.clamp(0f, this.maxScrollY, this.scrollY - (scrollY.toFloat() * ScrollableUIElement.SCROLL_MULTIPLIER))
 
         return true
     }

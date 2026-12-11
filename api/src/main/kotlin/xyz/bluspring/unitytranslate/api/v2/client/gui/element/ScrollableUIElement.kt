@@ -8,6 +8,10 @@ import xyz.bluspring.unitytranslate.api.v2.client.util.ScreenRectangle
 open class ScrollableUIElement(
     val x: Int, val y: Int, val width: Int, val height: Int
 ) : UIElement() {
+    companion object {
+        const val SCROLL_MULTIPLIER = 15
+    }
+
     private var scrollX = 0f
     private var scrollY = 0f
 
@@ -31,21 +35,21 @@ open class ScrollableUIElement(
     override fun submit(graphics: UIGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
         graphics.pushMatrix()
         graphics.translate(-scrollX, -scrollY)
-        super.submit(graphics, partialTick, mouseX - scrollX.toInt(), mouseY - scrollY.toInt())
+        super.submit(graphics, partialTick, mouseX + scrollX.toInt(), mouseY + scrollY.toInt())
         graphics.popMatrix()
     }
 
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
-        return super.mouseClicked(mouseX - scrollX, mouseY - scrollY, button)
+        return super.mouseClicked(mouseX + scrollX, mouseY + scrollY, button)
     }
 
     override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
-        return super.mouseReleased(mouseX - scrollX, mouseY - scrollY, button)
+        return super.mouseReleased(mouseX + scrollX, mouseY + scrollY, button)
     }
 
     override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
         for (element in this.children) {
-            if (element.mouseScrolled(mouseX - this.scrollX, mouseY - this.scrollY, scrollX, scrollY))
+            if (element.mouseScrolled(mouseX + this.scrollX, mouseY + this.scrollY, scrollX, scrollY))
                 return true
         }
 
