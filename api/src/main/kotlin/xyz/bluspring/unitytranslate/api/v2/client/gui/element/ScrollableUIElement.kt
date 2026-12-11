@@ -33,10 +33,14 @@ open class ScrollableUIElement(
     }
 
     override fun submit(graphics: UIGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
+        graphics.enableScissor(this.x, this.y, this.width, this.height)
+
         graphics.pushMatrix()
         graphics.translate(-scrollX, -scrollY)
         super.submit(graphics, partialTick, mouseX + scrollX.toInt(), mouseY + scrollY.toInt())
         graphics.popMatrix()
+
+        graphics.disableScissor()
     }
 
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {

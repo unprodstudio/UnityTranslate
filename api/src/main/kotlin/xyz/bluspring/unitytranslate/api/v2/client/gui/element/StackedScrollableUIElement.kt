@@ -38,6 +38,7 @@ open class StackedScrollableUIElement(
     }
 
     override fun submit(graphics: UIGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
+        graphics.enableScissor(this.x, this.y, this.width, this.height)
         graphics.pushMatrix()
         graphics.translate(-scrollX, -scrollY)
 
@@ -53,6 +54,7 @@ open class StackedScrollableUIElement(
         }
 
         graphics.popMatrix()
+        graphics.disableScissor()
     }
 
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
