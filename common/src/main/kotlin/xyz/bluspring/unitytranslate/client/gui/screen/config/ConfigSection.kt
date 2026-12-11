@@ -15,7 +15,7 @@ import xyz.bluspring.unitytranslate.config.values.HiddenConfigValue
 
 class ConfigSection(val parent: UnityTranslateConfigScreen, val id: String, val config: Collection<SunsetConfig>) : UIElement() {
     companion object {
-        private const val SIDEBAR_WIDTH = 175
+        const val SIDEBAR_WIDTH = 175
     }
 
     override fun init(width: Int, height: Int) {
@@ -107,6 +107,20 @@ class ConfigSection(val parent: UnityTranslateConfigScreen, val id: String, val 
         return offsetY
     }
 
+    private inline fun getOffsets(): Pair<Float, Float> {
+        val viewportWidth = ClientPlatformProxy.instance.viewportWidth
+        val xOffset = if (viewportWidth >= 600) {
+            val width = viewportWidth.toFloat().coerceAtMost(600f)
+            val centerX = width / 2f
+            (viewportWidth / 2f) - centerX
+        } else {
+            0f
+        }
+
+        val yOffset = 16f
+        return xOffset to yOffset
+    }
+
     override fun submit(graphics: UIGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
         graphics.pushMatrix()
         graphics.translate(0f, 8f)
@@ -116,29 +130,24 @@ class ConfigSection(val parent: UnityTranslateConfigScreen, val id: String, val 
         graphics.popMatrix()
         graphics.pushMatrix()
 
-        val viewportWidth = ClientPlatformProxy.instance.viewportWidth
-
-        if (viewportWidth >= 600) {
-            val width = viewportWidth.toFloat().coerceAtMost(600f)
-            val centerX = width / 2f
-            val xOffset = (viewportWidth / 2f) - centerX
-            graphics.translate(xOffset, 0f)
-        }
-
-        graphics.translate(0f, 16f)
-        super.submit(graphics, partialTick, mouseX, mouseY - 16)
+        val [xOffset, yOffset] = this.getOffsets()
+        graphics.translate(xOffset, yOffset)
+        super.submit(graphics, partialTick, mouseX - xOffset.toInt(), mouseY - yOffset.toInt())
         graphics.popMatrix()
     }
 
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
-        return super.mouseClicked(mouseX, mouseY - 8, button)
+        val [xOffset, yOffset] = this.getOffsets()
+        return super.mouseClicked(mouseX - xOffset, mouseY - yOffset, button)
     }
 
     override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
-        return super.mouseReleased(mouseX, mouseY - 8, button)
+        val [xOffset, yOffset] = this.getOffsets()
+        return super.mouseReleased(mouseX - xOffset, mouseY - yOffset, button)
     }
 
     override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
-        return super.mouseScrolled(mouseX, mouseY - 8, scrollX, scrollY)
+        val [xOffset, yOffset] = this.getOffsets()
+        return super.mouseScrolled(mouseX - xOffset, mouseY - yOffset, scrollX, scrollY)
     }
 }

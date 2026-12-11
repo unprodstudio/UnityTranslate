@@ -6,7 +6,10 @@ import net.minecraft.client.input.CharacterEvent
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
+import xyz.bluspring.unitytranslate.api.v2.client.gui.UIElement
 import xyz.bluspring.unitytranslate.api.v2.client.gui.screen.UTScreen
+import xyz.bluspring.unitytranslate.api.v2.display.text.TextComponent
+import xyz.bluspring.unitytranslate.client.ClientPlatformProxy
 import xyz.bluspring.unitytranslate.client.renderer.ui.MinecraftUIGraphics
 import xyz.bluspring.unitytranslate.minecraft.scancode
 
@@ -47,6 +50,10 @@ class WrappedUTScreen(val actualScreen: UTScreen, private val parent: Screen? = 
         //? }
 
         actualScreen.submit(g, a, mouseX, mouseY)
+
+        if (UIElement.enableDebug)
+            g.text(ClientPlatformProxy.instance.defaultFont, TextComponent.literal("mx: $mouseX, my: $mouseY"), mouseX.toFloat(), mouseY.toFloat() + 4, -1, true)
+
         g.flushLastLayer()
     }
 

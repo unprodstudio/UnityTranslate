@@ -9,9 +9,10 @@ import xyz.bluspring.unitytranslate.api.v2.display.text.TextComponent
 import xyz.bluspring.unitytranslate.api.v2.util.ARGBHelper
 
 abstract class UIElement {
-    private val enableDebug: Boolean // don't optimize this into a const, this is so we can use hotswap to toggle debug display.
-        get() = false
-
+    companion object {
+        val enableDebug: Boolean // don't optimize this into a const, this is so we can use hotswap to toggle debug display.
+            get() = false
+    }
 
     protected val children: List<UIElement>
         field = mutableListOf()
@@ -69,7 +70,7 @@ abstract class UIElement {
 
     open fun submit(graphics: UIGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
         // Debug thing for showing the element bounds.
-        if (this.enableDebug) {
+        if (enableDebug) {
             val bounds = this.bounds()
             val isHovered = bounds.containsPoint(mouseX, mouseY)
             val color = if (isHovered)
@@ -79,8 +80,8 @@ abstract class UIElement {
 
             graphics.outline(bounds.left.toFloat(), bounds.top.toFloat(), bounds.right.toFloat(), bounds.bottom.toFloat(), 1f, color)
 
+            val access = UnityTranslateApi.instance.client
             if (isHovered) {
-                val access = UnityTranslateApi.instance.client
                 graphics.pushMatrix()
                 graphics.translate(bounds.left.toFloat(), bounds.bottom.toFloat() + 2f)
                 graphics.scale(0.5f, 0.5f)

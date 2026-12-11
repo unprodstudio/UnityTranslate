@@ -61,8 +61,18 @@ abstract class ConfigEntry<E, T : ConfigValue<E>>(
     }
 
     override fun submit(graphics: UIGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
-        val bounds = this.bounds()
-        if (bounds.containsPoint(mouseX, mouseY)) {
+        var isFocused = false
+        (this.children + this)
+            .forEach { element ->
+                if (element is FocusableUIElement) {
+                    val bounds = element.bounds()
+                    if (bounds.containsPoint(mouseX, mouseY)) {
+                        isFocused = true
+                    }
+                }
+            }
+
+        if (isFocused) {
             this.isFocused = true
             this.label.color = ThemeConfig.configEntryTextFocused
         } else {

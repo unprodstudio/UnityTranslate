@@ -167,7 +167,7 @@ class TranscriptBoxContainer(var holder: TranscriptHolder, val config: Transcrip
             val timeLived = time - transcript.timeUpdated
 
             val fadeMultiplier = if (timeLived >= this.config.msToLive)
-                1f - Math.clamp((timeLived.ticks - this.config.msToLive.ticks - partialTick) / fadeTicks.toFloat(), 0f, 1f)
+                1f - Math.clamp(0f, 1f, (timeLived.ticks - this.config.msToLive.ticks - partialTick) / fadeTicks.toFloat())
             else 1f
 
             for (sequence in font.split(text, this.width.toInt() - 4).reversed()) {
@@ -257,8 +257,8 @@ class TranscriptBoxContainer(var holder: TranscriptHolder, val config: Transcrip
 
                     this.width = (modified[ScreenDirection.RIGHT]!! - modified[ScreenDirection.LEFT]!!).toFloat().coerceAtLeast(2f)
                     this.height = (modified[ScreenDirection.DOWN]!! - modified[ScreenDirection.UP]!!).toFloat().coerceAtLeast(2f)
-                    this.x = Math.clamp(modified[ScreenDirection.LEFT]!!, 0, screenWidth).toFloat()
-                    this.y = Math.clamp(modified[ScreenDirection.UP]!!, 0, screenHeight).toFloat()
+                    this.x = Math.clamp(0, screenWidth, modified[ScreenDirection.LEFT]!!).toFloat()
+                    this.y = Math.clamp(0, screenHeight, modified[ScreenDirection.UP]!!).toFloat()
 
                     if (this.x + this.width > screenWidth) {
                         if (this.movingDirections.contains(ScreenDirection.LEFT))

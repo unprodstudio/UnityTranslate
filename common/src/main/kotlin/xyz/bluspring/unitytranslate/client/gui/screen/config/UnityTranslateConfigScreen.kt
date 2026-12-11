@@ -3,13 +3,17 @@ package xyz.bluspring.unitytranslate.client.gui.screen.config
 import it.unimi.dsi.fastutil.objects.ReferenceArraySet
 import kotlinx.coroutines.Deferred
 import xyz.bluspring.sunset.SunsetConfig
+import xyz.bluspring.unitytranslate.PlatformProxy
 import xyz.bluspring.unitytranslate.UnityTranslateApiImpl
 import xyz.bluspring.unitytranslate.api.v2.UnityTranslateApi
 import xyz.bluspring.unitytranslate.api.v2.client.gui.UIGraphics
 import xyz.bluspring.unitytranslate.api.v2.client.gui.element.MovableUIElement
+import xyz.bluspring.unitytranslate.api.v2.client.gui.element.StackedScrollableUIElement
 import xyz.bluspring.unitytranslate.api.v2.client.gui.screen.UTScreen
+import xyz.bluspring.unitytranslate.api.v2.display.text.TextComponent
 import xyz.bluspring.unitytranslate.api.v2.util.ARGBHelper
 import xyz.bluspring.unitytranslate.api.v2.util.ARGBHelper.withAlpha
+import xyz.bluspring.unitytranslate.client.gui.LogoTransitionOverlay
 
 class UnityTranslateConfigScreen : UTScreen() {
     private val sections = mutableListOf<MovableUIElement<ConfigSection>>()
@@ -40,9 +44,7 @@ class UnityTranslateConfigScreen : UTScreen() {
 
         this.sections += ConfigSection(this, "plugins", pluginConfigs)
 
-        for (element in this.sections) {
-            element.setup(width, height)
-        }
+        this.addChild(StackedScrollableUIElement(175 + 4, 6, width - 175 - 4, height - 24 - 6, 24f, this.sections))
     }
 
     override fun submit(graphics: UIGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
@@ -55,11 +57,21 @@ class UnityTranslateConfigScreen : UTScreen() {
 
         val sectionHeight = this.sections.sumOf { it.wrapped.calculateSidebarHeight(font).toDouble() + 8.0 }.toFloat() + 16f // Kotlin why do you not permit floats in this?
 
+        run {
+            val logoSize = 64f
+            val logoX = ConfigSection.SIDEBAR_WIDTH / 2f - (logoSize / 2f)
+            val logoY = logoSize / 2f - 16f
+            graphics.blit(logoX, logoY, logoX + logoSize, logoY + logoSize, 0f, 0f, 1f, 1f, LogoTransitionOverlay.logoTexture)
+
+            graphics.centeredText(font, TextComponent.literal("UnityTranslate").withStyle { it.withBold(true) }, logoX + (logoSize / 2f), logoY + logoSize + 12f, -1, true)
+            graphics.centeredText(font, TextComponent.literal("v${PlatformProxy.instance.version} - ${PlatformProxy.instance.platform.name} ${PlatformProxy.instance.platform.gameVersion ?: PlatformProxy.instance.platform.version}"), logoX + (logoSize / 2f), logoY + logoSize + 12f + (font.lineHeight + 2), -1, true)
+        }
+
         graphics.pushMatrix()
         if (sectionHeight < graphics.height)
             graphics.translate(0f, graphics.height / 2f - (sectionHeight / 2f))
 
-        var offsetY = 0f
+        var offsetY = 112f
         for (section in this.sections) {
             offsetY += 8f
             offsetY = section.wrapped.submitSidebar(graphics, font, partialTick, offsetY)
@@ -67,23 +79,11 @@ class UnityTranslateConfigScreen : UTScreen() {
 
         graphics.popMatrix()
 
-        graphics.enableScissor(175 + 4, 6, graphics.width - 175 - 4, graphics.height - 24 - 6)
+//        graphics.enableScissor(175 + 4, 6, graphics.width - 175 - 4, graphics.height - 24 - 6)
         graphics.fill(175f + 4, 6f, graphics.width.toFloat(), graphics.height.toFloat() - 24, 0.withAlpha(0.4f))
-
-        graphics.pushMatrix()
-        offsetY = 8f
-        for (section in this.sections) {
-            graphics.pushMatrix()
-            graphics.translate(0f, offsetY)
-            section.submit(graphics, partialTick, mouseX, mouseY - offsetY.toInt())
-            offsetY += section.bounds().height + 24
-            graphics.popMatrix()
-        }
-
-        graphics.popMatrix()
 
         super.submit(graphics, partialTick, mouseX, mouseY)
 
-        graphics.disableScissor()
+//        graphics.disableScissor()
     }
 }

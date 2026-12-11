@@ -201,7 +201,7 @@ object LibreTranslateTranslatorInstance : TranslatorInstance() {
             "--port",
             "$port",
             "--threads",
-            "${Math.clamp(this.legacyThreads, 1, Runtime.getRuntime().availableProcessors())}",
+            "${Math.clamp(1, Runtime.getRuntime().availableProcessors(), this.legacyThreads)}",
             "--disable-web-ui",
             "--disable-files-translation"
         ))

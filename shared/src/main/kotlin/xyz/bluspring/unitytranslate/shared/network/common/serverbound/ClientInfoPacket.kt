@@ -5,6 +5,7 @@ import xyz.bluspring.modernnetworking.api.v2.codec.CompositeCodecs
 import xyz.bluspring.modernnetworking.api.v2.codec.NetworkCodecs
 import xyz.bluspring.modernnetworking.api.v2.packet.NetworkPacket
 import xyz.bluspring.modernnetworking.api.v2.packet.PacketDefinition
+import xyz.bluspring.unitytranslate.shared.PlatformInfo
 import xyz.bluspring.unitytranslate.shared.network.common.UnityTranslateCommonPackets
 
 @JvmRecord
@@ -23,7 +24,7 @@ data class ClientInfoPacket(
      *  - Minecraft 26.3, Fabric Loader 0.19.4
      *  - Hytale 0.6.8
      */
-    val platform: String,
+    val platform: PlatformInfo,
 
     /**
      * When in game mode, the Minecraft player's display name will always take precedence on the client, and this data is only
@@ -37,7 +38,7 @@ data class ClientInfoPacket(
         val CODEC = CompositeCodecs.composite(
             NetworkCodecs.VAR_INT, ClientInfoPacket::protocolVersion,
             NetworkCodecs.STRING_UTF8, ClientInfoPacket::clientVersion,
-            NetworkCodecs.STRING_UTF8, ClientInfoPacket::platform,
+            PlatformInfo.NETWORK_CODEC, ClientInfoPacket::platform,
             NetworkCodecs.STRING_UTF8, ClientInfoPacket::username,
             ::ClientInfoPacket
         )
