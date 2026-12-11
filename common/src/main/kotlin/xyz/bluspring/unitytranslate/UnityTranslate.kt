@@ -128,6 +128,7 @@ object UnityTranslate {
 
             category("scrollbar") {
                 color("thumb", ThemeConfig::scrollbar)
+                color("gutter", ThemeConfig::scrollbarBackground)
             }
 
             category("button") {

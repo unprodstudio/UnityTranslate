@@ -1,26 +1,23 @@
 package xyz.bluspring.unitytranslate.api.v2.client.gui.element
 
-import org.joml.Math
 import xyz.bluspring.unitytranslate.api.v2.client.gui.UIElement
 import xyz.bluspring.unitytranslate.api.v2.client.gui.UIGraphics
+import xyz.bluspring.unitytranslate.api.v2.client.gui.element.scroll.ScrollHandler
+import xyz.bluspring.unitytranslate.api.v2.client.gui.element.scroll.ScrollableElement
 import xyz.bluspring.unitytranslate.api.v2.client.util.ScreenRectangle
 
 open class ScrollableUIElement(
-    val x: Int, val y: Int, val width: Int, val height: Int
-) : UIElement() {
-    companion object {
-        const val SCROLL_MULTIPLIER = 15
-    }
+    override val x: Int, override val y: Int,
+    override val width: Int, override val height: Int
+) : UIElement(), ScrollableElement {
+    override val scrollHandler = ScrollHandler(this)
 
-    private var scrollX = 0f
-    private var scrollY = 0f
-
-    private val maxScrollX: Float
+    override val maxScrollX: Float
         get() {
             return this.children.maxOf { it.bounds().right.toFloat() } - this.width
         }
 
-    private val maxScrollY: Float
+    override val maxScrollY: Float
         get() {
             return this.children.maxOf { it.bounds().bottom.toFloat() } - this.height
         }
@@ -57,8 +54,7 @@ open class ScrollableUIElement(
                 return true
         }
 
-        this.scrollX = Math.clamp(this.scrollX - (scrollX.toFloat() * 5), 0f, this.maxScrollX)
-        this.scrollY = Math.clamp(this.scrollY - (scrollY.toFloat() * 5), 0f, this.maxScrollY)
+        this.scrollHandler.scroll(scrollX, scrollY)
 
         return true
     }

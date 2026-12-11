@@ -1,23 +1,24 @@
 package xyz.bluspring.unitytranslate.api.v2.client.gui.element
 
-import org.joml.Math
+import xyz.bluspring.unitytranslate.api.v2.client.InputValue
 import xyz.bluspring.unitytranslate.api.v2.client.gui.UIElement
 import xyz.bluspring.unitytranslate.api.v2.client.gui.UIGraphics
+import xyz.bluspring.unitytranslate.api.v2.client.gui.element.scroll.ScrollHandler
+import xyz.bluspring.unitytranslate.api.v2.client.gui.element.scroll.ScrollableElement
 import xyz.bluspring.unitytranslate.api.v2.client.util.ScreenRectangle
 
 open class StackedScrollableUIElement(
-    val x: Int, val y: Int, val width: Int, val height: Int,
+    override val x: Int, override val y: Int, override val width: Int, override val height: Int,
     val ySpacing: Float, private val elements: Collection<UIElement>
-) : UIElement() {
-    private var scrollX = 0f
-    private var scrollY = 0f
+) : UIElement(), ScrollableElement {
+    override val scrollHandler = ScrollHandler(this)
 
-    private val maxScrollX: Float
+    override val maxScrollX: Float
         get() {
             return this.children.maxOf { it.bounds().right.toFloat() } - this.width
         }
 
-    private val maxScrollY: Float
+    override val maxScrollY: Float
         get() {
             return this.children.sumOf { it.bounds().height.toDouble() }.toFloat()
         }
@@ -39,6 +40,9 @@ open class StackedScrollableUIElement(
 
     override fun submit(graphics: UIGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
         graphics.enableScissor(this.x, this.y, this.width, this.height)
+
+        this.scrollHandler.submitScrollbar(graphics, partialTick, mouseX, mouseY)
+
         graphics.pushMatrix()
         graphics.translate(this.x.toFloat(), this.y.toFloat())
         graphics.translate(-scrollX, -scrollY)
@@ -59,6 +63,10 @@ open class StackedScrollableUIElement(
     }
 
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
+        if (button == InputValue.MOUSE_BUTTON_LEFT.asPlatform && this.scrollHandler.tryClickScrollbar(mouseX, mouseY)) {
+            return true
+        }
+
         val mouseX = mouseX + scrollX - this.x
         var mouseY = mouseY + scrollY - this.y
 
@@ -73,6 +81,10 @@ open class StackedScrollableUIElement(
     }
 
     override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
+        if (button == InputValue.MOUSE_BUTTON_LEFT.asPlatform && this.scrollHandler.tryReleaseScrollbar(mouseX, mouseY)) {
+            return true
+        }
+
         val mouseX = mouseX + scrollX - this.x
         var mouseY = mouseY + scrollY - this.y
 
@@ -97,8 +109,7 @@ open class StackedScrollableUIElement(
             mouseY -= element.bounds().height + this.ySpacing
         }
 
-        this.scrollX = Math.clamp(0f, this.maxScrollX, this.scrollX - (scrollX.toFloat() * ScrollableUIElement.SCROLL_MULTIPLIER))
-        this.scrollY = Math.clamp(0f, this.maxScrollY, this.scrollY - (scrollY.toFloat() * ScrollableUIElement.SCROLL_MULTIPLIER))
+        this.scrollHandler.scroll(scrollX, scrollY)
 
         return true
     }

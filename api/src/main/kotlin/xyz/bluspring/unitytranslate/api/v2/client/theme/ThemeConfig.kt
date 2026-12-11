@@ -39,6 +39,9 @@ object ThemeConfig {
     var scrollbar: ColorConfig = ColorConfig.Solid(
         Color(255, 255, 255, 255).rgb
     )
+    var scrollbarBackground: ColorConfig = ColorConfig.Solid(
+        Color(0, 0, 0, 127).rgb
+    )
 
     var plainButton: Int = Color(210, 210, 210, 255).rgb
     var plainButtonHover: Int = Color(255, 255, 255, 255).rgb

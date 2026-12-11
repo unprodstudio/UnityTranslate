@@ -49,11 +49,11 @@ class UnityTranslateConfigScreen : UTScreen() {
 
         val font = ClientPlatformProxy.instance.defaultFont
         this.addChild(StackedScrollableUIElement(ConfigSection.SIDEBAR_WIDTH + 4, 6, width - 175 - 4, height - 24 - 6, 24f, this.sections))
-        this.addChild(UIButton(width - 80f, height - 20f, 75f, 20f, TextComponent.translatable("unitytranslate.button.done"), font) {
+        this.addChild(UIButton(width - 80f, height - 20f, 75f, 16f, TextComponent.translatable("unitytranslate.button.done"), font) {
             ClientPlatformProxy.instance.closeScreen()
         })
 
-        this.addChild(UIButton(width - 80f - 80f, height - 20f, 75f, 20f, TextComponent.translatable("unitytranslate.button.reset_all"), font) {
+        this.addChild(UIButton(width - 80f - 80f, height - 20f, 75f, 16f, TextComponent.translatable("unitytranslate.button.reset_all"), font) {
             for (section in this.sections) {
                 for (config in section.wrapped.config) {
                     for (value in config.rootCategory.value) {
@@ -85,6 +85,13 @@ class UnityTranslateConfigScreen : UTScreen() {
 
             graphics.centeredText(font, TextComponent.literal("UnityTranslate").withStyle { it.withBold(true) }, logoX + (logoSize / 2f), logoY + logoSize + 12f, -1, true)
             graphics.centeredText(font, TextComponent.literal("v${PlatformProxy.instance.version} - ${PlatformProxy.instance.platform.name} ${PlatformProxy.instance.platform.gameVersion ?: PlatformProxy.instance.platform.version}"), logoX + (logoSize / 2f), logoY + logoSize + 12f + (font.lineHeight + 2), -1, true)
+
+            val lineWidth = 45f
+            val lineY = logoY + logoSize + 12f + ((font.lineHeight + 2) * 2)
+            val lineColor = ARGBHelper.color(240, 200, 200, 200)
+            val centeredX = logoX + (logoSize / 2f)
+            graphics.fill(centeredX - lineWidth, lineY, centeredX, lineY + 1f, 0, lineColor, 0, lineColor)
+            graphics.fill(centeredX, lineY, centeredX + lineWidth, lineY + 1f, lineColor, 0, lineColor, 0)
         }
 
         graphics.pushMatrix()

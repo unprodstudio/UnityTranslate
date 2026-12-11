@@ -48,7 +48,7 @@ open class UIButton(
 
         graphics.fill(this.x, this.y, this.x + this.width, this.y + this.height, 0.withAlpha(127))
         val split = this.font.split(this.text, this.width.toInt())
-        val textHeight = this.font.lineHeight * split.size
+        val textHeight = (this.font.lineHeight - 1) * split.size
 
         for ((index, text) in split.withIndex()) {
             graphics.centeredText(this.font, text, this.x + (this.width / 2f), this.y + (this.height / 2f - (textHeight / 2f)) + (index * this.font.lineHeight), this.color, this.dropShadow)
