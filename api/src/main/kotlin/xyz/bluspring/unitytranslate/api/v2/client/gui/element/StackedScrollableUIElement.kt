@@ -46,7 +46,7 @@ open class StackedScrollableUIElement(
             graphics.pushMatrix()
             graphics.translate(0f, yOffset)
 
-            element.submit(graphics, partialTick, mouseX, mouseY + yOffset.toInt())
+            element.submit(graphics, partialTick, mouseX + scrollX.toInt(), mouseY - yOffset.toInt() + scrollY.toInt())
             yOffset += element.bounds().height + this.ySpacing
 
             graphics.popMatrix()
@@ -56,22 +56,22 @@ open class StackedScrollableUIElement(
     }
 
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
-        val mouseX = mouseX - scrollX
-        var mouseY = mouseY - scrollY
+        val mouseX = mouseX + scrollX
+        var mouseY = mouseY + scrollY
 
         for (element in this.children) {
             if (element.mouseClicked(mouseX, mouseY, button))
                 return true
 
-            mouseY += element.bounds().height + this.ySpacing
+            mouseY -= element.bounds().height + this.ySpacing
         }
 
         return false
     }
 
     override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
-        val mouseX = mouseX - scrollX
-        var mouseY = mouseY - scrollY
+        val mouseX = mouseX + scrollX
+        var mouseY = mouseY + scrollY
 
         for (element in this.children) {
             if (element.mouseReleased(mouseX, mouseY, button))
