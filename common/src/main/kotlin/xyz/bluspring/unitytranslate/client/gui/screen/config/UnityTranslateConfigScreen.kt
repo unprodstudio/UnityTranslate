@@ -30,6 +30,7 @@ class UnityTranslateConfigScreen : UTScreen() {
 
     override fun init(width: Int, height: Int) {
         super.init(width, height)
+        this.sections.clear()
         this.sections += ConfigSection(this, "unitytranslate_common", listOf(UnityTranslateApiImpl.configs["unitytranslate_common"]!!))
         this.sections += ConfigSection(this, "unitytranslate_client", listOf(UnityTranslateApiImpl.configs["unitytranslate_client"]!!))
         this.sections += ConfigSection(this, "unitytranslate_server", listOf(UnityTranslateApiImpl.configs["unitytranslate_server"]!!))
@@ -84,7 +85,8 @@ class UnityTranslateConfigScreen : UTScreen() {
             graphics.blit(logoX, logoY, logoX + logoSize, logoY + logoSize, 0f, 0f, 1f, 1f, LogoTransitionOverlay.logoTexture)
 
             graphics.centeredText(font, TextComponent.literal("UnityTranslate").withStyle { it.withBold(true) }, logoX + (logoSize / 2f), logoY + logoSize + 12f, -1, true)
-            graphics.centeredText(font, TextComponent.literal("v${PlatformProxy.instance.version} - ${PlatformProxy.instance.platform.name} ${PlatformProxy.instance.platform.gameVersion ?: PlatformProxy.instance.platform.version}"), logoX + (logoSize / 2f), logoY + logoSize + 12f + (font.lineHeight + 2), -1, true)
+            graphics.centeredText(font, TextComponent.literal("v${PlatformProxy.instance.version} - ${PlatformProxy.instance.platform.name} ${PlatformProxy.instance.platform.gameVersion ?: PlatformProxy.instance.platform.version}"), logoX + (logoSize / 2f), logoY + logoSize + 12f + (font.lineHeight + 2),
+                ARGBHelper.opaque(0xAAAAAA), true)
 
             val lineWidth = 45f
             val lineY = logoY + logoSize + 12f + ((font.lineHeight + 2) * 2)
