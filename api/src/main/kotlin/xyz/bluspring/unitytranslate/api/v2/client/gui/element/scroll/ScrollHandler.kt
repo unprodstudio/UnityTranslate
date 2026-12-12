@@ -28,20 +28,21 @@ class ScrollHandler(private val parent: ScrollableElement) {
     private val scrollbarSize: Float = 3f
 
     fun submitScrollbar(graphics: UIGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
-        if (this.maxScrollY > this.parent.height) {
+        if (scrollbarYHeight < this.parent.height) {
             val scrollYOffset = (this.scrollY / this.maxScrollY) * (this.parent.height - scrollbarYHeight)
 
             graphics.fill(this.parent.x + this.parent.width - this.scrollbarSize, this.parent.y.toFloat(), this.parent.x + this.parent.width.toFloat(), this.parent.y + this.parent.height.toFloat(), ColorConfig.separateMatrix(ThemeConfig.scrollbarBackground))
             graphics.fill(this.parent.x + this.parent.width - this.scrollbarSize, this.parent.y.toFloat() + scrollYOffset, this.parent.x + this.parent.width.toFloat(), this.parent.y + scrollbarYHeight + scrollYOffset, ColorConfig.separateMatrix(ThemeConfig.scrollbar))
         }
 
-        if (this.maxScrollX > this.parent.width) {
+        if (scrollbarXWidth < this.parent.width) {
             val scrollXOffset = (this.scrollX / this.maxScrollX) * (this.parent.width - scrollbarXWidth)
 
             graphics.fill(this.parent.x.toFloat(), this.parent.y + this.parent.height - this.scrollbarSize, this.parent.x + this.parent.width.toFloat(), this.parent.y + this.parent.height.toFloat(), ColorConfig.separateMatrix(ThemeConfig.scrollbarBackground))
             graphics.fill(this.parent.x.toFloat() + scrollXOffset, this.parent.y + this.parent.height - this.scrollbarSize, this.parent.x + this.scrollbarXWidth + scrollXOffset, this.parent.y + this.parent.height.toFloat(), ColorConfig.separateMatrix(ThemeConfig.scrollbar))
         }
 
+        // FIXME: I'm not entirely sure how to fix this, but the scrollbar likes to snap wherever instead of being relative to where the mouse clicked.
         if (this.clickedThumbX != null)
             this.scrollX = Math.clamp(0f, this.maxScrollX, (((mouseX.toFloat() - this.parent.x) / this.parent.width) * this.maxScrollX) - (this.scrollbarXWidth * this.clickedThumbX!!.toFloat()))
 
