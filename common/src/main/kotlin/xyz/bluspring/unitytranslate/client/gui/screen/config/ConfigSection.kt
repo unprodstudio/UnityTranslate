@@ -41,7 +41,7 @@ class ConfigSection(val parent: UnityTranslateConfigScreen, val id: String, val 
     }
 
     override fun bounds(screenWidth: Int, screenHeight: Int): ScreenRectangle {
-        return ScreenRectangle(SIDEBAR_WIDTH + 12, 0, this.children.sumOf { it.getBounds(screenWidth, screenHeight).width }, this.children.sumOf { it.getBounds(screenWidth, screenHeight).height })
+        return ScreenRectangle(SIDEBAR_WIDTH + 12, 0, this.children.maxOfOrNull { it.getBounds(screenWidth, screenHeight).width } ?: 0, this.children.sumOf { it.getBounds(screenWidth, screenHeight).height })
     }
 
     fun calculateSidebarHeight(font: FontReference): Float {
