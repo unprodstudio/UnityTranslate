@@ -50,12 +50,17 @@ class ScrollHandler(private val parent: ScrollableElement) {
             graphics.fill(this.parent.x.toFloat() + scrollXOffset, this.parent.y + this.parent.height - this.scrollbarSize, this.parent.x + this.scrollbarXWidth + scrollXOffset, this.parent.y + this.parent.height.toFloat(), ColorConfig.separateMatrix(ThemeConfig.scrollbar))
         }
 
-        // FIXME: I'm not entirely sure how to fix this, but the scrollbar likes to snap wherever instead of being relative to where the mouse clicked.
-        if (this.clickedThumbX != null)
-            this.scrollX((((mouseX.toFloat() - this.parent.x) / this.parent.width) * this.maxScrollX) - (this.scrollbarXWidth * this.clickedThumbX!!.toFloat()))
+        if (this.clickedThumbX != null) {
+            val delta = (mouseX - this.clickedThumbX!!).toFloat() * 2
+            this.clickedThumbX = mouseX.toDouble()
+            this.scrollX(this.scrollX + delta)
+        }
 
-        if (this.clickedThumbY != null)
-            this.scrollY((((mouseY.toFloat() - this.parent.y) / this.parent.height) * this.maxScrollY) - (this.scrollbarYHeight * this.clickedThumbY!!.toFloat()))
+        if (this.clickedThumbY != null) {
+            val delta = (mouseY - this.clickedThumbY!!).toFloat() * 2
+            this.clickedThumbY = mouseY.toDouble()
+            this.scrollY(this.scrollY + delta)
+        }
     }
 
     fun tryClickScrollbar(mouseX: Double, mouseY: Double): Boolean {
@@ -68,7 +73,7 @@ class ScrollHandler(private val parent: ScrollableElement) {
 
             if (mouseY >= this.parent.y + scrollYOffset && mouseY <= this.parent.y + scrollbarYHeight + scrollYOffset) {
                 // drag
-                this.clickedThumbY = (mouseY - scrollYOffset - this.parent.y) / scrollbarYHeight
+                this.clickedThumbY = mouseY
             } else {
                 // skip
                 this.scrollY(((mouseY.toFloat() - this.parent.y) / this.parent.height) * this.maxScrollY)
@@ -83,7 +88,7 @@ class ScrollHandler(private val parent: ScrollableElement) {
 
             if (mouseX >= this.parent.x + scrollXOffset && mouseX <= this.parent.x + scrollbarXWidth + scrollXOffset) {
                 // drag
-                this.clickedThumbX = (mouseX - scrollXOffset - this.parent.x) / scrollbarXWidth
+                this.clickedThumbX = mouseX
             } else {
                 // skip
                 this.scrollX(((mouseX.toFloat() - this.parent.x) / this.parent.width) * this.maxScrollX)
