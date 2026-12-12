@@ -19,13 +19,21 @@ class ScrollHandler(private val parent: ScrollableElement) {
     private var clickedThumbX: Double? = null
     private var clickedThumbY: Double? = null
 
-    private val scrollbarXWidth: Float
+    val scrollbarXWidth: Float
         get() = this.parent.width * (this.parent.width / (this.parent.width + this.maxScrollX))
 
-    private val scrollbarYHeight: Float
+    val scrollbarYHeight: Float
         get() = this.parent.height * (this.parent.height / (this.parent.height + this.maxScrollY))
 
     private val scrollbarSize: Float = 3f
+
+    fun scrollX(xPos: Float) {
+        this.scrollX = Math.clamp(0f, this.maxScrollX, xPos)
+    }
+
+    fun scrollY(yPos: Float) {
+        this.scrollY = Math.clamp(0f, this.maxScrollY, yPos)
+    }
 
     fun submitScrollbar(graphics: UIGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
         if (scrollbarYHeight < this.parent.height) {
@@ -44,10 +52,10 @@ class ScrollHandler(private val parent: ScrollableElement) {
 
         // FIXME: I'm not entirely sure how to fix this, but the scrollbar likes to snap wherever instead of being relative to where the mouse clicked.
         if (this.clickedThumbX != null)
-            this.scrollX = Math.clamp(0f, this.maxScrollX, (((mouseX.toFloat() - this.parent.x) / this.parent.width) * this.maxScrollX) - (this.scrollbarXWidth * this.clickedThumbX!!.toFloat()))
+            this.scrollX((((mouseX.toFloat() - this.parent.x) / this.parent.width) * this.maxScrollX) - (this.scrollbarXWidth * this.clickedThumbX!!.toFloat()))
 
         if (this.clickedThumbY != null)
-            this.scrollY = Math.clamp(0f, this.maxScrollY, (((mouseY.toFloat() - this.parent.y) / this.parent.height) * this.maxScrollY) - (this.scrollbarYHeight * this.clickedThumbY!!.toFloat()))
+            this.scrollY((((mouseY.toFloat() - this.parent.y) / this.parent.height) * this.maxScrollY) - (this.scrollbarYHeight * this.clickedThumbY!!.toFloat()))
     }
 
     fun tryClickScrollbar(mouseX: Double, mouseY: Double): Boolean {
@@ -63,7 +71,7 @@ class ScrollHandler(private val parent: ScrollableElement) {
                 this.clickedThumbY = (mouseY - scrollYOffset - this.parent.y) / scrollbarYHeight
             } else {
                 // skip
-                this.scrollY = Math.clamp(0f, this.maxScrollY, ((mouseY.toFloat() - this.parent.y) / this.parent.height) * this.maxScrollY)
+                this.scrollY(((mouseY.toFloat() - this.parent.y) / this.parent.height) * this.maxScrollY)
             }
 
             return true
@@ -78,7 +86,7 @@ class ScrollHandler(private val parent: ScrollableElement) {
                 this.clickedThumbX = (mouseX - scrollXOffset - this.parent.x) / scrollbarXWidth
             } else {
                 // skip
-                this.scrollX = Math.clamp(0f, this.maxScrollX, ((mouseX.toFloat() - this.parent.x) / this.parent.width) * this.maxScrollX)
+                this.scrollX(((mouseX.toFloat() - this.parent.x) / this.parent.width) * this.maxScrollX)
             }
 
             return true
@@ -103,8 +111,8 @@ class ScrollHandler(private val parent: ScrollableElement) {
     }
 
     fun scroll(x: Double, y: Double) {
-        this.scrollX = Math.clamp(0f, this.maxScrollX, this.scrollX - (x.toFloat() * SCROLL_MULTIPLIER))
-        this.scrollY = Math.clamp(0f, this.maxScrollY, this.scrollY - (y.toFloat() * SCROLL_MULTIPLIER))
+        this.scrollX(this.scrollX - (x.toFloat() * SCROLL_MULTIPLIER))
+        this.scrollY(this.scrollY - (y.toFloat() * SCROLL_MULTIPLIER))
     }
 
     companion object {
