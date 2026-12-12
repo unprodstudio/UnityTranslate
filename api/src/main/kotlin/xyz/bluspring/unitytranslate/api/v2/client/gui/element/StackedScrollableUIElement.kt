@@ -15,7 +15,7 @@ open class StackedScrollableUIElement(
 
     override val maxScrollX: Float
         get() {
-            return this.children.maxOf { it.bounds().right.toFloat() } - this.width
+            return this.children.maxOf { it.bounds().right.toFloat() } - this.x - this.width
         }
 
     override val maxScrollY: Float

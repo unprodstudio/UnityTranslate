@@ -16,8 +16,8 @@ class ScrollHandler(private val parent: ScrollableElement) {
     val maxScrollY: Float
         get() = this.parent.maxScrollY
 
-    private var clickedThumbX = false
-    private var clickedThumbY = false
+    private var clickedThumbX: Double? = null
+    private var clickedThumbY: Double? = null
 
     private val scrollbarXWidth: Float
         get() = this.parent.width * (this.parent.width / (this.parent.width + this.maxScrollX))
@@ -28,25 +28,25 @@ class ScrollHandler(private val parent: ScrollableElement) {
     private val scrollbarSize: Float = 3f
 
     fun submitScrollbar(graphics: UIGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
-        if (scrollbarYHeight < this.parent.height) {
+        if (this.maxScrollY > this.parent.height) {
             val scrollYOffset = (this.scrollY / this.maxScrollY) * (this.parent.height - scrollbarYHeight)
 
             graphics.fill(this.parent.x + this.parent.width - this.scrollbarSize, this.parent.y.toFloat(), this.parent.x + this.parent.width.toFloat(), this.parent.y + this.parent.height.toFloat(), ColorConfig.separateMatrix(ThemeConfig.scrollbarBackground))
             graphics.fill(this.parent.x + this.parent.width - this.scrollbarSize, this.parent.y.toFloat() + scrollYOffset, this.parent.x + this.parent.width.toFloat(), this.parent.y + scrollbarYHeight + scrollYOffset, ColorConfig.separateMatrix(ThemeConfig.scrollbar))
         }
 
-        if (scrollbarXWidth < this.parent.width) {
-            val scrollXOffset = (this.scrollY / this.maxScrollY) * (this.parent.height - scrollbarYHeight)
+        if (this.maxScrollX > this.parent.width) {
+            val scrollXOffset = (this.scrollX / this.maxScrollX) * (this.parent.width - scrollbarXWidth)
 
             graphics.fill(this.parent.x.toFloat(), this.parent.y + this.parent.height - this.scrollbarSize, this.parent.x + this.parent.width.toFloat(), this.parent.y + this.parent.height.toFloat(), ColorConfig.separateMatrix(ThemeConfig.scrollbarBackground))
             graphics.fill(this.parent.x.toFloat() + scrollXOffset, this.parent.y + this.parent.height - this.scrollbarSize, this.parent.x + this.scrollbarXWidth + scrollXOffset, this.parent.y + this.parent.height.toFloat(), ColorConfig.separateMatrix(ThemeConfig.scrollbar))
         }
 
-        if (this.clickedThumbX)
-            this.scrollX = Math.clamp(0f, this.maxScrollX, ((mouseX.toFloat() - this.parent.y) / this.parent.width) * this.maxScrollX)
+        if (this.clickedThumbX != null)
+            this.scrollX = Math.clamp(0f, this.maxScrollX, (((mouseX.toFloat() - this.parent.x) / this.parent.width) * this.maxScrollX) - (this.scrollbarXWidth * this.clickedThumbX!!.toFloat()))
 
-        if (this.clickedThumbY)
-            this.scrollY = Math.clamp(0f, this.maxScrollY, ((mouseY.toFloat() - this.parent.y) / this.parent.height) * this.maxScrollY)
+        if (this.clickedThumbY != null)
+            this.scrollY = Math.clamp(0f, this.maxScrollY, (((mouseY.toFloat() - this.parent.y) / this.parent.height) * this.maxScrollY) - (this.scrollbarYHeight * this.clickedThumbY!!.toFloat()))
     }
 
     fun tryClickScrollbar(mouseX: Double, mouseY: Double): Boolean {
@@ -59,7 +59,7 @@ class ScrollHandler(private val parent: ScrollableElement) {
 
             if (mouseY >= this.parent.y + scrollYOffset && mouseY <= this.parent.y + scrollbarYHeight + scrollYOffset) {
                 // drag
-                this.clickedThumbY = true
+                this.clickedThumbY = (mouseY - scrollYOffset - this.parent.y) / scrollbarYHeight
             } else {
                 // skip
                 this.scrollY = Math.clamp(0f, this.maxScrollY, ((mouseY.toFloat() - this.parent.y) / this.parent.height) * this.maxScrollY)
@@ -72,9 +72,9 @@ class ScrollHandler(private val parent: ScrollableElement) {
         if (mouseY >= this.parent.y + this.parent.height - 4 && mouseY <= this.parent.y + this.parent.height) {
             val scrollXOffset = (this.scrollX / this.maxScrollX) * (this.parent.width - scrollbarXWidth)
 
-            if (mouseX >= this.parent.x + scrollXOffset && mouseY <= this.parent.x + scrollbarXWidth + scrollXOffset) {
+            if (mouseX >= this.parent.x + scrollXOffset && mouseX <= this.parent.x + scrollbarXWidth + scrollXOffset) {
                 // drag
-                this.clickedThumbX = true
+                this.clickedThumbX = (mouseX - scrollXOffset - this.parent.x) / scrollbarXWidth
             } else {
                 // skip
                 this.scrollX = Math.clamp(0f, this.maxScrollX, ((mouseX.toFloat() - this.parent.x) / this.parent.width) * this.maxScrollX)
@@ -88,13 +88,13 @@ class ScrollHandler(private val parent: ScrollableElement) {
 
     fun tryReleaseScrollbar(mouseX: Double, mouseY: Double): Boolean {
         var wasModified = false
-        if (this.clickedThumbX) {
-            this.clickedThumbX = false
+        if (this.clickedThumbX != null) {
+            this.clickedThumbX = null
             wasModified = true
         }
 
-        if (this.clickedThumbY) {
-            this.clickedThumbY = false
+        if (this.clickedThumbY != null) {
+            this.clickedThumbY = null
             wasModified = true
         }
 
