@@ -5,7 +5,11 @@ import xyz.bluspring.unitytranslate.api.v2.client.gui.UIGraphics
 import xyz.bluspring.unitytranslate.api.v2.client.theme.ThemeConfig
 import xyz.bluspring.unitytranslate.api.v2.config.ColorConfig
 
-class ScrollHandler(private val parent: ScrollableElement) {
+class ScrollHandler(
+    private val parent: ScrollableElement,
+    private val enableScrollX: Boolean = true,
+    private val enableScrollY: Boolean = true,
+) {
     var scrollX: Float = 0f
         private set
     var scrollY: Float = 0f
@@ -28,22 +32,28 @@ class ScrollHandler(private val parent: ScrollableElement) {
     private val scrollbarSize: Float = 3f
 
     fun scrollX(xPos: Float) {
+        if (!this.enableScrollX)
+            return
+
         this.scrollX = Math.clamp(0f, this.maxScrollX, xPos)
     }
 
     fun scrollY(yPos: Float) {
+        if (!this.enableScrollY)
+            return
+
         this.scrollY = Math.clamp(0f, this.maxScrollY, yPos)
     }
 
     fun submitScrollbar(graphics: UIGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
-        if (scrollbarYHeight < this.parent.height) {
+        if (this.enableScrollY && scrollbarYHeight < this.parent.height) {
             val scrollYOffset = (this.scrollY / this.maxScrollY) * (this.parent.height - scrollbarYHeight)
 
             graphics.fill(this.parent.x + this.parent.width - this.scrollbarSize, this.parent.y.toFloat(), this.parent.x + this.parent.width.toFloat(), this.parent.y + this.parent.height.toFloat(), ColorConfig.separateMatrix(ThemeConfig.scrollbarBackground))
             graphics.fill(this.parent.x + this.parent.width - this.scrollbarSize, this.parent.y.toFloat() + scrollYOffset, this.parent.x + this.parent.width.toFloat(), this.parent.y + scrollbarYHeight + scrollYOffset, ColorConfig.separateMatrix(ThemeConfig.scrollbar))
         }
 
-        if (scrollbarXWidth < this.parent.width) {
+        if (this.enableScrollX && scrollbarXWidth < this.parent.width) {
             val scrollXOffset = (this.scrollX / this.maxScrollX) * (this.parent.width - scrollbarXWidth)
 
             graphics.fill(this.parent.x.toFloat(), this.parent.y + this.parent.height - this.scrollbarSize, this.parent.x + this.parent.width.toFloat(), this.parent.y + this.parent.height.toFloat(), ColorConfig.separateMatrix(ThemeConfig.scrollbarBackground))
@@ -64,11 +74,9 @@ class ScrollHandler(private val parent: ScrollableElement) {
     }
 
     fun tryClickScrollbar(mouseX: Double, mouseY: Double): Boolean {
-        if (scrollbarYHeight >= this.parent.height && scrollbarXWidth >= this.parent.width)
-            return false
-
         // scrollbar Y
-        if (mouseX >= this.parent.x + this.parent.width - 4 && mouseX <= this.parent.x + this.parent.width) {
+        if (this.enableScrollY && scrollbarYHeight >= this.parent.height
+            && mouseX >= this.parent.x + this.parent.width - 4 && mouseX <= this.parent.x + this.parent.width) {
             val scrollYOffset = (this.scrollY / this.maxScrollY) * (this.parent.height - scrollbarYHeight)
 
             if (mouseY >= this.parent.y + scrollYOffset && mouseY <= this.parent.y + scrollbarYHeight + scrollYOffset) {
@@ -83,7 +91,8 @@ class ScrollHandler(private val parent: ScrollableElement) {
         }
 
         // scrollbar X
-        if (mouseY >= this.parent.y + this.parent.height - 4 && mouseY <= this.parent.y + this.parent.height) {
+        if (this.enableScrollX && scrollbarXWidth >= this.parent.width
+            && mouseY >= this.parent.y + this.parent.height - 4 && mouseY <= this.parent.y + this.parent.height) {
             val scrollXOffset = (this.scrollX / this.maxScrollX) * (this.parent.width - scrollbarXWidth)
 
             if (mouseX >= this.parent.x + scrollXOffset && mouseX <= this.parent.x + scrollbarXWidth + scrollXOffset) {
