@@ -113,7 +113,7 @@ class ConfigSection(val parent: UnityTranslateConfigScreen, val id: String, val 
     private inline fun getOffsets(): Pair<Float, Float> {
         val viewportWidth = ClientPlatformProxy.instance.viewportWidth
         val xOffset = if (viewportWidth >= 600) {
-            val width = viewportWidth.toFloat().coerceAtMost(600f)
+            val width = 600f
             val centerX = width / 2f
             (viewportWidth / 2f) - centerX
         } else {
