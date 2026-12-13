@@ -1,6 +1,5 @@
 package xyz.bluspring.unitytranslate.client.gui.screen.config.entry
 
-import it.unimi.dsi.fastutil.objects.Reference2IntLinkedOpenHashMap
 import xyz.bluspring.sunset.values.ConfigCategory
 import xyz.bluspring.sunset.values.ConfigValue
 import xyz.bluspring.unitytranslate.api.v2.client.gui.element.UILabel
@@ -18,8 +17,6 @@ open class ConfigCategoryEntry(
     xPos, yPos, minWidth, minHeight, category, rootKey, font
 ) {
     private var hoveredEntry: ConfigEntry<*, *>? = null
-    private val storedHeights = Reference2IntLinkedOpenHashMap<ConfigEntry<*, *>>()
-    private var scrollAmount = 0.0
 
     override fun createLabel(width: Int, height: Int, component: MutableTextComponent): UILabel {
         return UILabel(this.xPos, this.yPos + 2, component.withStyle { it.withBold(true) }, font, maxWidth = width)

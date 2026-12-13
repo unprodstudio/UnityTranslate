@@ -31,7 +31,8 @@ open class DispatchedDropdownReflectingConfigValue<T : Any>(id: String, codec: C
             val configBuilder = SunsetWrappedConfigBuilder(SunsetHacks.createBuilder("${this.fullId}.$type"))
             builder(configBuilder, value)
 
-            SunsetHacks.getConfigValues(configBuilder.wrapped)
+            val category = SunsetHacks.build(configBuilder.wrapped)
+            category.value
         }
     }
 }

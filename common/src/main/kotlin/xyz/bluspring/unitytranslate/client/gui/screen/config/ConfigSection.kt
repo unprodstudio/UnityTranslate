@@ -13,6 +13,7 @@ import xyz.bluspring.unitytranslate.client.ClientPlatformProxy
 import xyz.bluspring.unitytranslate.client.gui.screen.config.entry.ConfigEntry
 import xyz.bluspring.unitytranslate.config.SunsetConfigHolder
 import xyz.bluspring.unitytranslate.config.values.HiddenConfigValue
+import xyz.bluspring.unitytranslate.config.values.ValuesWrappingConfigValue
 
 class ConfigSection(val parent: UnityTranslateConfigScreen, val id: String, val config: Collection<ConfigHolder>) : UIElement() {
     companion object {
@@ -72,6 +73,10 @@ class ConfigSection(val parent: UnityTranslateConfigScreen, val id: String, val 
             for (configValue in value.value) {
                 offsetY += this.recursiveCalculateSidebarHeight(font, configValue)
             }
+        } else if (value is ValuesWrappingConfigValue) {
+            for (configValue in value.configValues) {
+                offsetY += this.recursiveCalculateSidebarHeight(font, configValue)
+            }
         }
 
         return offsetY
@@ -109,6 +114,11 @@ class ConfigSection(val parent: UnityTranslateConfigScreen, val id: String, val 
 
         if (value is ConfigCategory) {
             for (configValue in value.value) {
+                if (configValue is HiddenConfigValue) continue
+                offsetY = recursiveSubmitSidebarEntry(graphics, font, configValue, offsetX + 16, offsetY)
+            }
+        } else if (value is ValuesWrappingConfigValue) {
+            for (configValue in value.configValues) {
                 if (configValue is HiddenConfigValue) continue
                 offsetY = recursiveSubmitSidebarEntry(graphics, font, configValue, offsetX + 16, offsetY)
             }

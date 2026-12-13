@@ -15,10 +15,7 @@ import xyz.bluspring.unitytranslate.api.v2.client.util.ScreenUtil
 import xyz.bluspring.unitytranslate.api.v2.display.text.MutableTextComponent
 import xyz.bluspring.unitytranslate.api.v2.display.text.TextComponent
 import xyz.bluspring.unitytranslate.client.ClientPlatformProxy
-import xyz.bluspring.unitytranslate.config.values.DropdownValidatingReflectingConfigValue
-import xyz.bluspring.unitytranslate.config.values.IntColorConfigValue
-import xyz.bluspring.unitytranslate.config.values.ValidatingRangedConfigValue
-import xyz.bluspring.unitytranslate.config.values.ValidatingReflectingConfigValue
+import xyz.bluspring.unitytranslate.config.values.*
 import kotlin.reflect.typeOf
 
 abstract class ConfigEntry<E, T : ConfigValue<E>>(
@@ -49,9 +46,12 @@ abstract class ConfigEntry<E, T : ConfigValue<E>>(
     private val ConfigValue<*>.betterFullId: String
         get() = this.fullId.let { if (it.startsWith(".")) it else ".$it" }
 
+    protected open val hasLabel: Boolean = true
+
     override fun init(width: Int, height: Int) {
         super.init(width, height)
-        this.label = this.addChild(createLabel(width - this.minWidth.toInt(), height, TextComponent.translatable("$rootKey${this.value.betterFullId}")))
+        if (this.hasLabel)
+            this.label = this.addChild(createLabel(width - this.minWidth.toInt(), height, TextComponent.translatable("$rootKey${this.value.betterFullId}")))
     }
 
     protected open fun createLabel(width: Int, height: Int, component: MutableTextComponent): UILabel {
@@ -77,10 +77,12 @@ abstract class ConfigEntry<E, T : ConfigValue<E>>(
 
         if (isFocused) {
             this.isFocused = true
-            this.label.color = ThemeConfig.configEntryTextFocused
+            if (this.hasLabel)
+                this.label.color = ThemeConfig.configEntryTextFocused
         } else {
             this.isFocused = false
-            this.label.color = ThemeConfig.configEntryText
+            if (this.hasLabel)
+                this.label.color = ThemeConfig.configEntryText
         }
 
         super.submit(graphics, partialTick, mouseX, mouseY)
@@ -126,6 +128,7 @@ abstract class ConfigEntry<E, T : ConfigValue<E>>(
                 }
             }
             is ConfigCategory -> ConfigCategoryEntry(xPos, yPos, minWidth, minHeight, rootKey, font, value)
+            is ValuesWrappingConfigValue -> ConfigValuesEntry(xPos, yPos, minWidth, minHeight, rootKey, font, value)
             else -> {
                 UnityTranslate.logger.error("Invalid entry type: $value (${value.fullId}, ${value.type})")
                 UnknownConfigValueEntry(xPos, yPos, minWidth, minHeight, rootKey, font, value.fullId)
