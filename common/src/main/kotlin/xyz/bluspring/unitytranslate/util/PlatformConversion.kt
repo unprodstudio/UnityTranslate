@@ -16,7 +16,7 @@ object PlatformConversion {
     fun Style.asMinecraft(): MCStyle = buildOrCached {
         return MCStyle.EMPTY
             .let { if (color != null) it.withColor(color!!) else it }
-            .withShadowColor(this.shadow ?: 0)
+            .let { if (shadow != null) it.withShadowColor(shadow!!) else it }
             .withBold(this.bold)
             .withItalic(this.italic)
             .withUnderlined(this.underlined)
