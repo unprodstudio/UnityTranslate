@@ -196,6 +196,7 @@ class MinecraftUIGraphics(private val graphics: GuiGraphicsExtractor) : AWTBacke
     }
 
     fun flushLastLayer() {
+        this.flushDelayedTasks()
         this.awtRenderer.flushLast(this)
     }
 }

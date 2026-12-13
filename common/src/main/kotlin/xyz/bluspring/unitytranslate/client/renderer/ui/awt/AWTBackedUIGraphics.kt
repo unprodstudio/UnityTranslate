@@ -1,5 +1,6 @@
 package xyz.bluspring.unitytranslate.client.renderer.ui.awt
 
+import com.google.common.collect.Queues
 import org.joml.Matrix3x2f
 import org.joml.Matrix3x2fc
 import xyz.bluspring.unitytranslate.api.v2.client.gui.UIGraphics
@@ -9,6 +10,7 @@ import xyz.bluspring.unitytranslate.client.renderer.ui.awt.draw.RoundedRectangle
 
 abstract class AWTBackedUIGraphics : UIGraphics {
     val awtRenderer = AWTRenderer()
+    private val delayedSubmitTasks = Queues.newArrayDeque<Runnable>()
 
     abstract fun peekMatrix(): Matrix3x2fc
 
@@ -24,5 +26,15 @@ abstract class AWTBackedUIGraphics : UIGraphics {
         val lastLayer = this.awtRenderer.peek()
         this.awtRenderer.flushLayer(this)
         this.awtRenderer.pushLayer(lastLayer.x, lastLayer.y, lastLayer.width, lastLayer.height, lastLayer.matrix)
+    }
+
+    override fun submitDelayedTask(runnable: Runnable) {
+        this.delayedSubmitTasks.add(runnable)
+    }
+
+    override fun flushDelayedTasks() {
+        while (this.delayedSubmitTasks.isNotEmpty()) {
+            this.delayedSubmitTasks.remove().run()
+        }
     }
 }

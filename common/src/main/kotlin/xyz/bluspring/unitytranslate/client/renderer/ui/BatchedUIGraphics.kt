@@ -219,6 +219,7 @@ class BatchedUIGraphics(private val layer: BatchedGuiRenderer.DrawLayer) : AWTBa
     }
 
     fun flushLastLayer() {
+        this.flushDelayedTasks()
         this.awtRenderer.flushLast(this)
     }
 }
