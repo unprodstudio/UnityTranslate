@@ -131,7 +131,11 @@ object UnityTranslateClient {
 
             category("transcriber") {
                 value("type", SpeechTranscriber.CODEC, ClientConfig::transcriber)
-                integer("interval", 250, 15_000, 250, ClientConfig::transcriptionInterval)
+                integer("interval", 250, 15_000, 250, ClientConfig::transcriptionInterval) {
+                    formatting {
+                        TextComponent.translatable("unitytranslate.measurement.seconds", DecimalFormat("0.###").format((it / 1000.0)))
+                    }
+                }
             }
 
             category("languages") {

@@ -9,6 +9,7 @@ import xyz.bluspring.unitytranslate.api.v2.UnityTranslateApi
 import xyz.bluspring.unitytranslate.api.v2.client.theme.ThemeConfig
 import xyz.bluspring.unitytranslate.api.v2.config.ColorConfig
 import xyz.bluspring.unitytranslate.api.v2.config.ConfigBuilder
+import xyz.bluspring.unitytranslate.api.v2.display.text.TextComponent
 import xyz.bluspring.unitytranslate.api.v2.transcriber.InactiveTranscriber
 import xyz.bluspring.unitytranslate.integration.UnityTranslateIntegration
 import xyz.bluspring.unitytranslate.network.UnityTranslateGamePackets
@@ -24,6 +25,7 @@ import xyz.bluspring.unitytranslate.translator.instance.argos.UnityTranslateLibT
 import xyz.bluspring.unitytranslate.translator.instance.google.GoogleCloudTranslatorInstance
 import xyz.bluspring.unitytranslate.translator.instance.google.GoogleInternalTranslatorInstance
 import xyz.bluspring.unitytranslate.translator.instance.microsoft.MicrosoftInternalTranslatorInstance
+import java.text.DecimalFormat
 import kotlin.reflect.KMutableProperty
 
 object UnityTranslate {
@@ -81,9 +83,17 @@ object UnityTranslate {
             category("translator") {
                 integer("max_threads", 1, Runtime.getRuntime().availableProcessors(), 1, TranslatorManagerImpl.Config::maxThreads)
                 integer("batch_size", 1, 50, 1, TranslatorManagerImpl.Config::batchSize)
-                integer("delay_between_batches", 0, 5000, 250, TranslatorManagerImpl.Config::delayBetweenBatches)
+                integer("delay_between_batches", 0, 5000, 250, TranslatorManagerImpl.Config::delayBetweenBatches) {
+                    formatting {
+                        TextComponent.translatable("unitytranslate.measurement.seconds", DecimalFormat("0.###").format((it / 1000.0)))
+                    }
+                }
                 integer("max_translation_words", 50, 1_500, step = 50, property = TranslatorManagerImpl.Config::maxTranslationWords)
-                integer("max_translation_timeout", 1000, 100_000, 500, TranslatorManagerImpl.Config::maxTranslationTimeout)
+                integer("max_translation_timeout", 1000, 100_000, 500, TranslatorManagerImpl.Config::maxTranslationTimeout) {
+                    formatting {
+                        TextComponent.translatable("unitytranslate.measurement.seconds", DecimalFormat("0.###").format((it / 1000.0)))
+                    }
+                }
 
                 listValue("instances", Codec.STRING.dispatch("type", { UnityTranslateApiImpl.getTranslatorId(it) }, {
                     MapCodec.unit { UnityTranslateApiImpl.getTranslator(it) }

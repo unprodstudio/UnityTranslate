@@ -17,7 +17,9 @@
     "unitytranslate.value.false": "Off",
     "unitytranslate.value.true": "On",
 
+    "unitytranslate.measurement.milliseconds": "%s ms",
     "unitytranslate.measurement.seconds": "%s seconds",
+    "unitytranslate.measurement.pixels": "%s px",
 
     "unitytranslate.transcriber.inactive.name": "(inactive)",
 
