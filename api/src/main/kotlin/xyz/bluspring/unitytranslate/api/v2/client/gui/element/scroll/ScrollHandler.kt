@@ -75,7 +75,7 @@ class ScrollHandler(
 
     fun tryClickScrollbar(mouseX: Double, mouseY: Double): Boolean {
         // scrollbar Y
-        if (this.enableScrollY && scrollbarYHeight >= this.parent.height
+        if (this.enableScrollY && scrollbarYHeight < this.parent.height
             && mouseX >= this.parent.x + this.parent.width - 4 && mouseX <= this.parent.x + this.parent.width) {
             val scrollYOffset = (this.scrollY / this.maxScrollY) * (this.parent.height - scrollbarYHeight)
 
@@ -91,7 +91,7 @@ class ScrollHandler(
         }
 
         // scrollbar X
-        if (this.enableScrollX && scrollbarXWidth >= this.parent.width
+        if (this.enableScrollX && scrollbarXWidth < this.parent.width
             && mouseY >= this.parent.y + this.parent.height - 4 && mouseY <= this.parent.y + this.parent.height) {
             val scrollXOffset = (this.scrollX / this.maxScrollX) * (this.parent.width - scrollbarXWidth)
 
