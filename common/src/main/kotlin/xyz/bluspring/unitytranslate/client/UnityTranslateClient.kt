@@ -131,7 +131,7 @@ object UnityTranslateClient {
 
             category("transcriber") {
                 value("type", SpeechTranscriber.CODEC, ClientConfig::transcriber)
-                integer("interval", 250, 15_000, 1, ClientConfig::transcriptionInterval)
+                integer("interval", 250, 15_000, 250, ClientConfig::transcriptionInterval)
             }
 
             category("languages") {
