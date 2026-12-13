@@ -59,13 +59,52 @@ object UnityTranslateClient {
                     value("transcript_display", TranscriptBoxConfig.TranscriptDisplay.CODEC, TranscriptBoxConfig.Defaults::transcriptDisplay)
 
                     category("header") {
-                        value("display", TranscriptBoxConfig.HeaderDisplay.CODEC, TranscriptBoxConfig.Defaults.header::display)
+                        dispatchedDropdown("display", TranscriptBoxConfig.HeaderDisplay.CODEC, TranscriptBoxConfig.HeaderDisplay::type, TranscriptBoxConfig.Defaults.header::display) {
+                            value(TranscriptBoxConfig.HeaderDisplay.None)
+                            value(TranscriptBoxConfig.HeaderDisplay.Transcript)
+                            value(TranscriptBoxConfig.HeaderDisplay.Translation)
+                            value(TranscriptBoxConfig.HeaderDisplay.Translations)
+                            value(TranscriptBoxConfig.HeaderDisplay.UTTranslation)
+                            value(TranscriptBoxConfig.HeaderDisplay.UTTranslations)
+                            value(TranscriptBoxConfig.HeaderDisplay.Custom::default) { value ->
+                                string("text", value::text)
+                                boolean("append_language", value::appendLanguage)
+                            }
+                            value(TranscriptBoxConfig.HeaderDisplay.CustomRich::default) { value ->
+                                value("text", TextComponent.CODEC, value::text)
+                                boolean("append_language", value::appendLanguage)
+                            }
+                        }
+
                         value("style", Style.CODEC, TranscriptBoxConfig.Defaults.header::style)
-                        value("lang_display", LanguageDisplay.CODEC, TranscriptBoxConfig.Defaults.header::langDisplay)
+
+                        dispatchedDropdown("lang_display", LanguageDisplay.CODEC, LanguageDisplay::codec, UnityTranslateApi.instance::getLanguageDisplayId, TranscriptBoxConfig.Defaults.header::langDisplay) {
+                            for (@Suppress("DestructuringDeclaration") data in UnityTranslateApiImpl.languageDisplays.values) {
+                                value(data.defaultGetter, data.configBuilder)
+                            }
+                        }
+
                         value("lang_style", Style.CODEC, TranscriptBoxConfig.Defaults.header::langStyle)
-                        value("lang_decoration", TranscriptBoxConfig.LanguageDecoration.CODEC, TranscriptBoxConfig.Defaults.header::langDecoration)
-                        value("align_x", TranscriptBoxConfig.Header.HorizontalAlignment.CODEC, TranscriptBoxConfig.Defaults.header::alignX)
-                        value("align_y", TranscriptBoxConfig.Header.VerticalAlignment.CODEC, TranscriptBoxConfig.Defaults.header::alignY)
+
+                        dispatchedDropdown("lang_decoration", TranscriptBoxConfig.LanguageDecoration.CODEC, TranscriptBoxConfig.LanguageDecoration::type, TranscriptBoxConfig.Defaults.header::langDecoration) {
+                            value(TranscriptBoxConfig.LanguageDecoration.None)
+                            value(TranscriptBoxConfig.LanguageDecoration.Parentheses)
+                            value(TranscriptBoxConfig.LanguageDecoration.Brackets)
+                        }
+
+                        dispatchedDropdown("align_x", TranscriptBoxConfig.Header.HorizontalAlignment.CODEC, TranscriptBoxConfig.Header.HorizontalAlignment::type, TranscriptBoxConfig.Defaults.header::alignX) {
+                            value(TranscriptBoxConfig.Header.HorizontalAlignment.Left)
+                            value(TranscriptBoxConfig.Header.HorizontalAlignment.Center::default) { value ->
+                                boolean("includes_language", value::includesLang)
+                            }
+                            value(TranscriptBoxConfig.Header.HorizontalAlignment.Right)
+                        }
+
+                        dispatchedDropdown("align_y", TranscriptBoxConfig.Header.VerticalAlignment.CODEC, TranscriptBoxConfig.Header.VerticalAlignment::type, TranscriptBoxConfig.Defaults.header::alignY) {
+                            value(TranscriptBoxConfig.Header.VerticalAlignment.Top)
+                            value(TranscriptBoxConfig.Header.VerticalAlignment.Bottom)
+                        }
+
                         boolean("has_shadow", TranscriptBoxConfig.Defaults.header::hasShadow)
                     }
 
@@ -130,7 +169,15 @@ object UnityTranslateClient {
             }
 
             category("transcriber") {
-                value("type", SpeechTranscriber.CODEC, ClientConfig::transcriber)
+                dispatchedDropdown("type", SpeechTranscriber.CODEC, UnityTranslateApi.instance::getTranscriberId, ClientConfig::transcriber) {
+                    for ([id, transcriber] in UnityTranslateApiImpl.transcribers) {
+                        value({ transcriber }) {
+                            val config = UnityTranslateApiImpl.transcriberConfigs[id]!!
+                            delegate(config)
+                        }
+                    }
+                }
+
                 integer("interval", 250, 15_000, 250, ClientConfig::transcriptionInterval) {
                     formatting {
                         TextComponent.translatable("unitytranslate.measurement.seconds", DecimalFormat("0.###").format((it / 1000.0)))

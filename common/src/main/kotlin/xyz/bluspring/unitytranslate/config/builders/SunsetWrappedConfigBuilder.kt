@@ -2,10 +2,7 @@ package xyz.bluspring.unitytranslate.config.builders
 
 import com.mojang.serialization.Codec
 import xyz.bluspring.sunset.SunsetConfig
-import xyz.bluspring.unitytranslate.api.v2.config.ConfigBuilder
-import xyz.bluspring.unitytranslate.api.v2.config.ConfigButtonBuilder
-import xyz.bluspring.unitytranslate.api.v2.config.ConfigValueBuilder
-import xyz.bluspring.unitytranslate.api.v2.config.NameProvidingEntry
+import xyz.bluspring.unitytranslate.api.v2.config.*
 import xyz.bluspring.unitytranslate.api.v2.display.text.TextComponent
 import xyz.bluspring.unitytranslate.api.v2.download.DownloadableEntry
 import xyz.bluspring.unitytranslate.config.values.*
@@ -226,5 +223,20 @@ class SunsetWrappedConfigBuilder(val wrapped: SunsetConfig.CategoryBuilder) : Co
                 TextComponent.literal("#%08x".format(it))
             }
         }.apply(builder)))
+    }
+
+    override fun <T : Any> dispatchedDropdown(
+        id: String,
+        codec: Codec<T>,
+        typeGetter: (T) -> String,
+        property: KMutableProperty<T>,
+        owner: Any?,
+        builder: DispatchedDropdownConfigValueBuilder<T>.() -> Unit
+    ) {
+        this.wrapped.custom(DispatchedDropdownReflectingConfigValue(id, codec, property, owner, typeGetter, builder))
+    }
+
+    override fun delegate(holder: ConfigHolder) {
+        this.wrapped.custom(DelegatedConfigValue(holder))
     }
 }

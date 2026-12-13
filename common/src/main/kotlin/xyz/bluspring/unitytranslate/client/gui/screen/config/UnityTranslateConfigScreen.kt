@@ -2,7 +2,6 @@ package xyz.bluspring.unitytranslate.client.gui.screen.config
 
 import it.unimi.dsi.fastutil.objects.ReferenceArraySet
 import kotlinx.coroutines.Deferred
-import xyz.bluspring.sunset.SunsetConfig
 import xyz.bluspring.unitytranslate.PlatformProxy
 import xyz.bluspring.unitytranslate.UnityTranslateApiImpl
 import xyz.bluspring.unitytranslate.api.v2.UnityTranslateApi
@@ -11,12 +10,12 @@ import xyz.bluspring.unitytranslate.api.v2.client.gui.element.MovableUIElement
 import xyz.bluspring.unitytranslate.api.v2.client.gui.element.StackedScrollableUIElement
 import xyz.bluspring.unitytranslate.api.v2.client.gui.element.UIButton
 import xyz.bluspring.unitytranslate.api.v2.client.gui.screen.UTScreen
+import xyz.bluspring.unitytranslate.api.v2.config.ConfigHolder
 import xyz.bluspring.unitytranslate.api.v2.display.text.TextComponent
 import xyz.bluspring.unitytranslate.api.v2.util.ARGBHelper
 import xyz.bluspring.unitytranslate.api.v2.util.ARGBHelper.withAlpha
 import xyz.bluspring.unitytranslate.client.ClientPlatformProxy
 import xyz.bluspring.unitytranslate.client.gui.TextureReferences
-import xyz.bluspring.unitytranslate.config.values.HiddenConfigValue
 
 class UnityTranslateConfigScreen : UTScreen() {
     private val sections = mutableListOf<MovableUIElement<ConfigSection>>()
@@ -40,7 +39,7 @@ class UnityTranslateConfigScreen : UTScreen() {
         keys.remove("unitytranslate_client")
         keys.remove("unitytranslate_server")
         keys.remove("unitytranslate_theme")
-        val pluginConfigs = mutableListOf<SunsetConfig>()
+        val pluginConfigs = mutableListOf<ConfigHolder>()
 
         for (key in keys.sorted()) {
             pluginConfigs += UnityTranslateApiImpl.configs[key]!!
@@ -57,12 +56,7 @@ class UnityTranslateConfigScreen : UTScreen() {
         this.addChild(UIButton(width - 80f - 80f, height - 20f, 75f, 16f, TextComponent.translatable("unitytranslate.button.reset_all"), font) {
             for (section in this.sections) {
                 for (config in section.wrapped.config) {
-                    for (value in config.rootCategory.value) {
-                        if (value is HiddenConfigValue)
-                            continue
-
-                        value.resetToDefault()
-                    }
+                    config.resetAllToDefault()
                 }
             }
         })

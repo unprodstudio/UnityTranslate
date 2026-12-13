@@ -46,9 +46,12 @@ abstract class ConfigEntry<E, T : ConfigValue<E>>(
             }
         }
 
+    private val ConfigValue<*>.betterFullId: String
+        get() = this.fullId.let { if (it.startsWith(".")) it else ".$it" }
+
     override fun init(width: Int, height: Int) {
         super.init(width, height)
-        this.label = this.addChild(createLabel(width - this.minWidth.toInt(), height, TextComponent.translatable("$rootKey${this.value.fullId}")))
+        this.label = this.addChild(createLabel(width - this.minWidth.toInt(), height, TextComponent.translatable("$rootKey${this.value.betterFullId}")))
     }
 
     protected open fun createLabel(width: Int, height: Int, component: MutableTextComponent): UILabel {
@@ -85,7 +88,7 @@ abstract class ConfigEntry<E, T : ConfigValue<E>>(
 
     override fun submitLate(graphics: UIGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
         if (this.bounds().containsPoint(mouseX, mouseY) && this.shouldShowTooltip) {
-            val text = TextComponent.translatableWithFallback("${this.rootKey}${this.value.fullId}.description", "")
+            val text = TextComponent.translatableWithFallback("${this.rootKey}${this.value.betterFullId}.description", "")
 
             if (text.string.isNotBlank()) {
                 this.tooltip(graphics, text)

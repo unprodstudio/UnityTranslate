@@ -5,7 +5,7 @@ import xyz.bluspring.sunset.values.ConfigValue
 import kotlin.reflect.KType
 import kotlin.reflect.full.createType
 
-class NonConfigValue(id: String) : ConfigValue<Unit>(id, MapCodec.unitCodec(Unit), Unit) {
+open class NonConfigValue(id: String) : ConfigValue<Unit>(id, MapCodec.unitCodec(Unit), Unit) {
     override var value: Unit
         get() = Unit
         set(value) {}

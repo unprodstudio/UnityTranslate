@@ -499,15 +499,17 @@ class TranscriptBoxConfig(
                 override fun align(width: Float, headerLength: Int, langLength: Int): Float = 0f
             }
 
-            data class Center(val includesLang: Boolean) : HorizontalAlignment("center") {
+            data class Center(var includesLang: Boolean) : HorizontalAlignment("center") {
                 companion object {
                     @JvmField val CODEC: MapCodec<Center> = RecordCodecBuilder.mapCodec { instance ->
                         instance.group(
-                            Codec.BOOL.optionalFieldOf("include_lang", true)
+                            Codec.BOOL.optionalFieldOf("include_lang", false)
                                 .forGetter(Center::includesLang)
                         )
                             .apply(instance, ::Center)
                     }
+
+                    fun default(): Center = Center(false)
                 }
 
                 override fun align(width: Float, headerLength: Int, langLength: Int): Float = if (includesLang)
@@ -642,7 +644,7 @@ class TranscriptBoxConfig(
             override fun text(languageDisplay: TextComponent): TextComponent = TextComponent.translatable("$HEADER_LANG.mod_translations", languageDisplay)
         }
 
-        data class Custom(val text: String, val appendLanguage: Boolean) : HeaderDisplay("custom") {
+        data class Custom(var text: String, var appendLanguage: Boolean) : HeaderDisplay("custom") {
             override fun text(languageDisplay: TextComponent): TextComponent = TextComponent.literal(this.text).run {
                 if (appendLanguage)
                     this.append(" ").append(languageDisplay)
@@ -659,10 +661,12 @@ class TranscriptBoxConfig(
                     )
                         .apply(instance, ::Custom)
                 }
+
+                fun default(): Custom = Custom("", true)
             }
         }
 
-        data class CustomRich(val text: TextComponent, val appendLanguage: Boolean) : HeaderDisplay("custom_rich") {
+        data class CustomRich(var text: TextComponent, var appendLanguage: Boolean) : HeaderDisplay("custom_rich") {
             override fun text(languageDisplay: TextComponent): TextComponent = this.text.copy().run {
                 if (appendLanguage)
                     this.append(" ").append(languageDisplay)
@@ -679,6 +683,8 @@ class TranscriptBoxConfig(
                     )
                         .apply(instance, ::CustomRich)
                 }
+
+                fun default(): CustomRich = CustomRich(TextComponent.empty(), true)
             }
         }
     }

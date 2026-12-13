@@ -17,6 +17,11 @@ interface ConfigBuilder {
     fun string(id: String, property: KMutableProperty<String>, owner: Any? = null, builder: ConfigValueBuilder<String>.() -> Unit = {})
     fun <T : NameProvidingEntry> dropdown(id: String, values: Collection<T>, codec: Codec<T>, property: KMutableProperty<T>, owner: Any? = null, builder: ConfigValueBuilder<T>.() -> Unit = {})
     fun <T> downloadableDropdown(id: String, values: Collection<T>, codec: Codec<T>, property: KMutableProperty<T>, owner: Any? = null, builder: ConfigValueBuilder<T>.() -> Unit = {}) where T : DownloadableEntry, T : NameProvidingEntry
+    fun delegate(holder: ConfigHolder)
+    fun <T : Any> dispatchedDropdown(id: String, codec: Codec<T>, typeGetter: (T) -> String, property: KMutableProperty<T>, owner: Any? = null, builder: DispatchedDropdownConfigValueBuilder<T>.() -> Unit)
+    fun <T : Any, U> dispatchedDropdown(id: String, codec: Codec<T>, typeExtractor: (T) -> U, typeGetter: (U) -> String, property: KMutableProperty<T>, owner: Any? = null, builder: DispatchedDropdownConfigValueBuilder<T>.() -> Unit) {
+        dispatchedDropdown(id, codec, { typeGetter(typeExtractor(it)) }, property, owner, builder)
+    }
     fun button(id: String, builder: ConfigButtonBuilder.() -> Unit)
     fun separator()
     fun label(id: String, builder: ConfigValueBuilder<Unit>.() -> Unit)

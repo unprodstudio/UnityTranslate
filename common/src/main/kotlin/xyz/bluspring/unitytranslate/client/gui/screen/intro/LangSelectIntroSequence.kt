@@ -16,6 +16,7 @@ import xyz.bluspring.unitytranslate.client.config.ClientConfig
 import xyz.bluspring.unitytranslate.client.gui.screen.FirstStartupScreen
 import xyz.bluspring.unitytranslate.client.gui.screen.config.entry.ConfigEntry
 import xyz.bluspring.unitytranslate.client.gui.screen.config.entry.DropdownConfigEntry
+import xyz.bluspring.unitytranslate.config.SunsetConfigHolder
 import xyz.bluspring.unitytranslate.config.builders.ConfigValueBuilderImpl
 import xyz.bluspring.unitytranslate.util.PlatformConversion.withStyle
 
@@ -118,8 +119,8 @@ class LangSelectIntroSequence(parent: FirstStartupScreen) : IntroSequence(parent
             yPos += elementHeight + 20f
 
             val config = UnityTranslateApiImpl.transcriberConfigs[this.currentTranscriberId]
-            if (config != null) {
-                for (configValue in config.rootCategory.value) {
+            if (config != null && config is SunsetConfigHolder) {
+                for (configValue in config.config.rootCategory.value) {
                     try {
                         val entry = this.addChild(ConfigEntry.fromValue(configValue, xPos, yPos, elementWidth, elementHeight, rootKey = "config.unitytranslate.transcriber.${this.currentTranscriberId}", font))
                         yPos += entry.bounds().height + 12

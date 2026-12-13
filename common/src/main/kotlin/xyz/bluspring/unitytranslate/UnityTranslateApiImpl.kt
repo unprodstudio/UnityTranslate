@@ -8,6 +8,7 @@ import xyz.bluspring.unitytranslate.api.v2.PlatformAccess
 import xyz.bluspring.unitytranslate.api.v2.UnityTranslateApi
 import xyz.bluspring.unitytranslate.api.v2.client.ClientAccess
 import xyz.bluspring.unitytranslate.api.v2.config.ConfigBuilder
+import xyz.bluspring.unitytranslate.api.v2.config.ConfigHolder
 import xyz.bluspring.unitytranslate.api.v2.display.LanguageDisplay
 import xyz.bluspring.unitytranslate.api.v2.plugin.PluginMetadata
 import xyz.bluspring.unitytranslate.api.v2.transcriber.InactiveTranscriber
@@ -25,6 +26,8 @@ import xyz.bluspring.unitytranslate.client.ClientPlatformProxy
 import xyz.bluspring.unitytranslate.client.MinecraftPlatformAccess
 import xyz.bluspring.unitytranslate.client.config.ClientConfig
 import xyz.bluspring.unitytranslate.client.transcriber.source.InputSource
+import xyz.bluspring.unitytranslate.config.LanguageDisplayData
+import xyz.bluspring.unitytranslate.config.SunsetConfigHolder
 import xyz.bluspring.unitytranslate.config.builders.SunsetWrappedConfigBuilder
 import xyz.bluspring.unitytranslate.plugin.PluginManager
 import xyz.bluspring.unitytranslate.transcriber.TranscriberSourceImpl
@@ -36,26 +39,26 @@ import java.util.*
 
 object UnityTranslateApiImpl : UnityTranslateApi {
     val transcribers: MutableMap<String, SpeechTranscriber> = mutableMapOf()
-    val transcriberConfigs: MutableMap<String, SunsetConfig> = mutableMapOf()
+    val transcriberConfigs: MutableMap<String, ConfigHolder> = mutableMapOf()
     val transcriptHolders: MutableMap<Language, TranscriptHolder> = WeakHashMap()
     val transcriberSources: MutableMap<TranscriptUser, TranscriberSourceImpl> = WeakHashMap()
 
-    val languageDisplays: MutableMap<String, MapCodec<out LanguageDisplay>> = mutableMapOf()
+    val languageDisplays: MutableMap<String, LanguageDisplayData<out LanguageDisplay>> = mutableMapOf()
     val languageDisplayLookup: MutableMap<MapCodec<out LanguageDisplay>, String> = mutableMapOf()
 
     val translators: MutableMap<String, TranslatorInstance> = mutableMapOf()
-    val translatorConfigs: MutableMap<String, SunsetConfig> = mutableMapOf()
+    val translatorConfigs: MutableMap<String, ConfigHolder> = mutableMapOf()
 
     val preProcessors = mutableMapOf<TranscriptPreProcessor, PreProcessorSettings>()
     val postProcessors = mutableMapOf<TranscriptPostProcessor, PostProcessorSettings>()
 
-    val configs: MutableMap<String, SunsetConfig> = mutableMapOf()
+    val configs: MutableMap<String, ConfigHolder> = mutableMapOf()
 
     val outputLanguages: MutableMap<String, LanguageHolder> = mutableMapOf()
 
     val inputSources: MutableSet<InputSource> = mutableSetOf()
 
-    val allConfigs: Collection<SunsetConfig>
+    val allConfigs: Collection<ConfigHolder>
         get() = this.translatorConfigs.values + this.translatorConfigs.values + this.configs.values
 
     override var currentSpokenLanguage: Language
@@ -103,8 +106,10 @@ object UnityTranslateApiImpl : UnityTranslateApi {
         this.translatorConfigs[id] = SunsetConfig.create(UnityTranslateApi.instance.configPath.resolve("translators/$id.json")) {
             val builder = SunsetWrappedConfigBuilder(this)
             configBuilder.invoke(builder)
-        }
+        }.wrap()
     }
+
+    private fun SunsetConfig.wrap(): SunsetConfigHolder = SunsetConfigHolder(this)
 
     override fun <T : SpeechTranscriber> registerTranscriber(id: String, value: T, configBuilder: ConfigBuilder.() -> Unit) {
         if (this.transcribers.contains(id)) {
@@ -119,7 +124,7 @@ object UnityTranslateApiImpl : UnityTranslateApi {
         this.transcriberConfigs[id] = SunsetConfig.create(UnityTranslateApi.instance.configPath.resolve("transcribers/$id.json")) {
             val builder = SunsetWrappedConfigBuilder(this)
             configBuilder.invoke(builder)
-        }
+        }.wrap()
     }
 
     override fun getTranscriberId(transcriber: SpeechTranscriber): String {
@@ -139,15 +144,15 @@ object UnityTranslateApiImpl : UnityTranslateApi {
         return source
     }
 
-    fun getTranslator(id: String): TranslatorInstance {
+    override fun getTranslator(id: String): TranslatorInstance {
         return this.translators[id] ?: InactiveTranslatorInstance
     }
 
-    fun getTranslatorConfig(id: String): SunsetConfig {
+    override fun getTranslatorConfig(id: String): ConfigHolder {
         return this.transcriberConfigs[id] ?: this.transcriberConfigs["inactive"]!!
     }
 
-    fun getTranslatorId(translator: TranslatorInstance): String {
+    override fun getTranslatorId(translator: TranslatorInstance): String {
         return this.translators.filterValues { it == translator }.keys.first()
     }
 
@@ -170,7 +175,7 @@ object UnityTranslateApiImpl : UnityTranslateApi {
         this.configs[id] = SunsetConfig.create(UnityTranslateApi.instance.configPath.resolve("plugins/$id.json")) {
             val configBuilder = SunsetWrappedConfigBuilder(this)
             builder.invoke(configBuilder)
-        }
+        }.wrap()
     }
 
     override fun registerOutputLanguage(id: String): LanguageHolder {
@@ -182,19 +187,19 @@ object UnityTranslateApiImpl : UnityTranslateApi {
         return holder
     }
 
-    override fun <T : LanguageDisplay> registerLanguageDisplay(id: String, codec: MapCodec<T>) {
+    override fun <T : LanguageDisplay> registerLanguageDisplay(id: String, codec: MapCodec<T>, defaultGetter: () -> T, configBuilder: ConfigBuilder.(T) -> Unit) {
         if (this.languageDisplays.contains(id))
             throw IllegalArgumentException("A language display already exists by ID $id!")
 
         if (this.languageDisplayLookup.contains(codec))
             throw IllegalArgumentException("Tried to register duplicate language display! (new: $id, existing: ${this.languageDisplayLookup[codec]})")
 
-        this.languageDisplays[id] = codec
+        this.languageDisplays[id] = LanguageDisplayData(codec, defaultGetter, configBuilder)
         this.languageDisplayLookup[codec] = id
     }
 
     override fun getLanguageDisplay(id: String): MapCodec<out LanguageDisplay>? {
-        return this.languageDisplays[id]
+        return this.languageDisplays[id]?.codec
     }
 
     override fun getLanguageDisplayId(codec: MapCodec<out LanguageDisplay>): String {

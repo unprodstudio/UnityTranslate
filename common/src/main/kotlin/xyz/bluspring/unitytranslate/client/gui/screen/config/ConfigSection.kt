@@ -1,19 +1,20 @@
 package xyz.bluspring.unitytranslate.client.gui.screen.config
 
-import xyz.bluspring.sunset.SunsetConfig
 import xyz.bluspring.sunset.values.ConfigCategory
 import xyz.bluspring.sunset.values.ConfigValue
 import xyz.bluspring.unitytranslate.api.v2.client.gui.UIElement
 import xyz.bluspring.unitytranslate.api.v2.client.gui.UIGraphics
 import xyz.bluspring.unitytranslate.api.v2.client.gui.font.FontReference
 import xyz.bluspring.unitytranslate.api.v2.client.util.ScreenRectangle
+import xyz.bluspring.unitytranslate.api.v2.config.ConfigHolder
 import xyz.bluspring.unitytranslate.api.v2.display.text.TextComponent
 import xyz.bluspring.unitytranslate.api.v2.util.ARGBHelper
 import xyz.bluspring.unitytranslate.client.ClientPlatformProxy
 import xyz.bluspring.unitytranslate.client.gui.screen.config.entry.ConfigEntry
+import xyz.bluspring.unitytranslate.config.SunsetConfigHolder
 import xyz.bluspring.unitytranslate.config.values.HiddenConfigValue
 
-class ConfigSection(val parent: UnityTranslateConfigScreen, val id: String, val config: Collection<SunsetConfig>) : UIElement() {
+class ConfigSection(val parent: UnityTranslateConfigScreen, val id: String, val config: Collection<ConfigHolder>) : UIElement() {
     companion object {
         const val SIDEBAR_WIDTH = 175
     }
@@ -24,14 +25,16 @@ class ConfigSection(val parent: UnityTranslateConfigScreen, val id: String, val 
         var offsetY = font.lineHeight + 2f
 
         for (config in this.config) {
-            for (value in config.rootCategory.value) {
-                if (value is HiddenConfigValue)
-                    continue
+            if (config is SunsetConfigHolder) {
+                for (value in config.config.rootCategory.value) {
+                    if (value is HiddenConfigValue)
+                        continue
 
-                val entry = ConfigEntry.fromValue(value, SIDEBAR_WIDTH + 12f, offsetY, 100f, font.lineHeight.toFloat(), "config.unitytranslate.$id", font)
-                offsetY += entry.getBounds(width, height).height + 4
+                    val entry = ConfigEntry.fromValue(value, SIDEBAR_WIDTH + 12f, offsetY, 100f, font.lineHeight.toFloat(), "config.unitytranslate.$id", font)
+                    offsetY += entry.getBounds(width, height).height + 4
 
-                this.addChild(entry)
+                    this.addChild(entry)
+                }
             }
         }
     }
@@ -48,9 +51,11 @@ class ConfigSection(val parent: UnityTranslateConfigScreen, val id: String, val 
         var offsetY = 16f
 
         for (config in this.config) {
-            for (value in config.rootCategory.value) {
-                offsetY += 2
-                offsetY += this.recursiveCalculateSidebarHeight(font, value)
+            if (config is SunsetConfigHolder) {
+                for (value in config.config.rootCategory.value) {
+                    offsetY += 2
+                    offsetY += this.recursiveCalculateSidebarHeight(font, value)
+                }
             }
         }
 
@@ -79,11 +84,13 @@ class ConfigSection(val parent: UnityTranslateConfigScreen, val id: String, val 
         offsetY += 16
 
         for (config in this.config) {
-            for (configValue in config.rootCategory.value) {
-                if (configValue is HiddenConfigValue) continue
+            if (config is SunsetConfigHolder) {
+                for (configValue in config.config.rootCategory.value) {
+                    if (configValue is HiddenConfigValue) continue
 
-                offsetY += 2
-                offsetY = this.recursiveSubmitSidebarEntry(graphics, font, configValue, 8, offsetY)
+                    offsetY += 2
+                    offsetY = this.recursiveSubmitSidebarEntry(graphics, font, configValue, 8, offsetY)
+                }
             }
         }
 

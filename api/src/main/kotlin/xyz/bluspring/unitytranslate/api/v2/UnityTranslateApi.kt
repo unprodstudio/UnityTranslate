@@ -3,6 +3,7 @@ package xyz.bluspring.unitytranslate.api.v2
 import com.mojang.serialization.MapCodec
 import xyz.bluspring.unitytranslate.api.v2.client.ClientAccess
 import xyz.bluspring.unitytranslate.api.v2.config.ConfigBuilder
+import xyz.bluspring.unitytranslate.api.v2.config.ConfigHolder
 import xyz.bluspring.unitytranslate.api.v2.display.LanguageDisplay
 import xyz.bluspring.unitytranslate.api.v2.plugin.PluginMetadata
 import xyz.bluspring.unitytranslate.api.v2.transcriber.InactiveTranscriber
@@ -39,6 +40,21 @@ interface UnityTranslateApi {
      * Registers a translator into UnityTranslate. The [id] must be unique, and it is recommended to at least prefix the ID with your plugin's ID.
      */
     fun <T : TranslatorInstance> registerTranslator(id: String, value: T, configBuilder: ConfigBuilder.() -> Unit)
+
+    /**
+     * Gets a translator from UnityTranslate, or [InactiveTranslatorInstance] if none are available.
+     */
+    fun getTranslator(id: String): TranslatorInstance
+
+    /**
+     * Gets a translator's config from UnityTranslate.
+     */
+    fun getTranslatorConfig(id: String): ConfigHolder
+
+    /**
+     * Gets a translator's ID.
+     */
+    fun getTranslatorId(translatorInstance: TranslatorInstance): String
 
     /**
      * Gets the translator manager.
@@ -93,8 +109,10 @@ interface UnityTranslateApi {
     fun registerOutputLanguage(group: String, id: String): LanguageHolder = registerOutputLanguage("$group.$id")
     fun registerOutputLanguage(id: String): LanguageHolder
 
-    fun <T : LanguageDisplay> registerLanguageDisplay(group: String, id: String, codec: MapCodec<T>) = registerLanguageDisplay("$group/$id", codec)
-    fun <T : LanguageDisplay> registerLanguageDisplay(id: String, codec: MapCodec<T>)
+    fun <T : LanguageDisplay> registerLanguageDisplay(group: String, id: String, codec: MapCodec<T>, default: T) = registerLanguageDisplay("$group/$id", codec, default)
+    fun <T : LanguageDisplay> registerLanguageDisplay(group: String, id: String, codec: MapCodec<T>, defaultGetter: () -> T, configBuilder: ConfigBuilder.(T) -> Unit) = registerLanguageDisplay("$group/$id", codec, defaultGetter, configBuilder)
+    fun <T : LanguageDisplay> registerLanguageDisplay(id: String, codec: MapCodec<T>, default: T) = registerLanguageDisplay(id, codec, { default }) {}
+    fun <T : LanguageDisplay> registerLanguageDisplay(id: String, codec: MapCodec<T>, defaultGetter: () -> T, configBuilder: ConfigBuilder.(T) -> Unit)
 
     fun getLanguageDisplay(id: String): MapCodec<out LanguageDisplay>?
     fun getLanguageDisplayId(codec: MapCodec<out LanguageDisplay>): String
