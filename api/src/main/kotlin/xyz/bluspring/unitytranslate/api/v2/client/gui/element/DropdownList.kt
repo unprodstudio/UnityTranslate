@@ -155,6 +155,7 @@ class DropdownList<E : Comparable<E>>(
 
     private fun updateProperty() {
         val element = this.elements[this.currentIndex]
+        UnityTranslateApi.instance.client.playClickSound()
         this.property.setter.call(element)
         this.onUpdated.invoker().onDropdownEvent(element)
     }

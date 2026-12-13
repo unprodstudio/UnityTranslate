@@ -1,5 +1,6 @@
 package xyz.bluspring.unitytranslate.api.v2.client.gui.element
 
+import xyz.bluspring.unitytranslate.api.v2.UnityTranslateApi
 import xyz.bluspring.unitytranslate.api.v2.client.InputValue
 import xyz.bluspring.unitytranslate.api.v2.client.InputValue.Companion.eq
 import xyz.bluspring.unitytranslate.api.v2.client.gui.UIElement
@@ -59,6 +60,7 @@ class ToggleButton(
 
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
         if (button eq InputValue.MOUSE_BUTTON_LEFT && this.bounds().containsPoint(mouseX.toInt(), mouseY.toInt())) {
+            UnityTranslateApi.instance.client.playClickSound()
             this.property.setter.call(!this.property.getter.call())
             return true
         }

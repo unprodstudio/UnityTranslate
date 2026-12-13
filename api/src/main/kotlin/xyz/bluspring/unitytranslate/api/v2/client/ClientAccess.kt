@@ -16,6 +16,11 @@ interface ClientAccess {
     fun closeScreen()
 
     /**
+     * Plays the native platform's button click sound, if one exists.
+     */
+    fun playClickSound() {}
+
+    /**
      * Translates an [InputValue] to the current platform's input value.
      */
     fun translate(value: InputValue): Int

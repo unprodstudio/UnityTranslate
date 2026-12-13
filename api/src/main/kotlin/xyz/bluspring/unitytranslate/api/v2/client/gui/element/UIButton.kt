@@ -1,5 +1,6 @@
 package xyz.bluspring.unitytranslate.api.v2.client.gui.element
 
+import xyz.bluspring.unitytranslate.api.v2.UnityTranslateApi
 import xyz.bluspring.unitytranslate.api.v2.client.InputValue
 import xyz.bluspring.unitytranslate.api.v2.client.InputValue.Companion.eq
 import xyz.bluspring.unitytranslate.api.v2.client.gui.UIElement
@@ -63,6 +64,7 @@ open class UIButton(
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
         if (this.bounds().containsPoint(mouseX.toInt(), mouseY.toInt())) {
             if (button eq InputValue.MOUSE_BUTTON_LEFT && !this.isDisabled) {
+                UnityTranslateApi.instance.client.playClickSound()
                 this.onClick()
                 return true
             }

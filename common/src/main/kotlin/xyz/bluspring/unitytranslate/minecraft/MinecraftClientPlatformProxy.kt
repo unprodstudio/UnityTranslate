@@ -2,6 +2,7 @@ package xyz.bluspring.unitytranslate.minecraft
 
 import com.mojang.blaze3d.pipeline.RenderTarget
 import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.screens.TitleScreen
 import xyz.bluspring.unitytranslate.api.v2.client.gui.font.FontReference
 import xyz.bluspring.unitytranslate.api.v2.client.gui.screen.UTScreen
@@ -19,6 +20,10 @@ abstract class MinecraftClientPlatformProxy : Blaze3DClientPlatformProxy() {
     override val shouldRenderGui: Boolean
         get() =
             !Minecraft.getInstance().gameRenderer.gameRenderState().guiRenderState.isHudHidden
+
+    override fun playClickSound() {
+        AbstractWidget.playButtonClickSound(Minecraft.getInstance().soundManager)
+    }
 
     override fun setScreen(screen: UTScreen?) {
         Minecraft.getInstance().execute {
