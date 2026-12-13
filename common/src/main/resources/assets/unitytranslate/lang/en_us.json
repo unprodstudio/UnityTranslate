@@ -429,12 +429,24 @@
     "config.unitytranslate.unitytranslate_client.hud.default_box_settings.padding.bottom": "Bottom",
     "config.unitytranslate.unitytranslate_client.hud.default_box_settings.corner_radius": "Corner Radius",
     "config.unitytranslate.unitytranslate_client.hud.default_box_settings.font_scale": "Font Scale",
+    "config.unitytranslate.unitytranslate_client.hud.default_box_settings.time_to_live": "Time to Live",
+    "config.unitytranslate.unitytranslate_client.hud.default_box_settings.time_to_fade_out": "Fade Out Time",
+
+    "config.unitytranslate.unitytranslate_client.transcriber": "Transcriber",
+    "config.unitytranslate.unitytranslate_client.transcriber.type": "Transcriber Type",
+    "config.unitytranslate.unitytranslate_client.transcriber.interval": "Transcription Interval",
 
     "config.unitytranslate.unitytranslate_client.hud.transcript_boxes": "Transcript Boxes",
     "config.unitytranslate.unitytranslate_common.transcriber": "Transcriber",
     "config.unitytranslate.unitytranslate_client.languages": "Languages",
     "config.unitytranslate.unitytranslate_client.languages.spoken": "Spoken Language",
     "config.unitytranslate.unitytranslate_client.languages.balloon": "Balloon Language",
+    "config.unitytranslate.unitytranslate_client.languages.self_translating": "Self Translated",
+    "config.unitytranslate.unitytranslate_client.languages.self_translating.description": "Represents the languages that will be translated directly on this client rather than being handled on the server. Has no effect in Singleplayer worlds.",
+
+    "config.unitytranslate.unitytranslate_client.accessibility": "Accessibility",
+    "config.unitytranslate.unitytranslate_client.accessibility.enable_animations": "Enable Animations",
+
     "config.unitytranslate.unitytranslate_common.translator": "Translator",
     "config.unitytranslate.unitytranslate_common.translator.max_threads": "Max Threads",
     "config.unitytranslate.unitytranslate_common.translator.batch_size": "Batch Size",
@@ -442,6 +454,9 @@
     "config.unitytranslate.unitytranslate_common.translator.max_translation_words": "Max Translation Words",
     "config.unitytranslate.unitytranslate_common.translator.max_translation_timeout": "Max Translation Timeout",
     "config.unitytranslate.unitytranslate_common.translator.instances": "Translation Instances",
+
+    "config.unitytranslate.unitytranslate_server.allow_self_translation": "Allow Self Translation",
+    "config.unitytranslate.unitytranslate_server.allow_self_translation.description": "Allows players to translate their speech by themselves, but be warned, players may spoof this data and provide an incorrect or harmful translation!",
 
     "config.unitytranslate.language.error.transcriber.unsupported": "The \"%s\" transcriber does not support this language!",
     "config.unitytranslate.language.warn.transcriber.partial_support": "The \"%s\" transcriber only partially supports this language! (only supports the general language, not this specific dialect.)",

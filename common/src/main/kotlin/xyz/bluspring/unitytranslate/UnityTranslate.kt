@@ -91,7 +91,7 @@ object UnityTranslate {
                 integer("max_translation_words", 50, 1_500, step = 50, property = TranslatorManagerImpl.Config::maxTranslationWords)
                 integer("max_translation_timeout", 1000, 100_000, 500, TranslatorManagerImpl.Config::maxTranslationTimeout) {
                     formatting {
-                        TextComponent.translatable("unitytranslate.measurement.seconds", DecimalFormat("0.###").format((it / 1000.0)))
+                        TextComponent.translatable("unitytranslate.measurement.milliseconds", it)
                     }
                 }
 
