@@ -9,7 +9,7 @@ import xyz.bluspring.unitytranslate.api.v2.client.util.CommonEasing
 import xyz.bluspring.unitytranslate.api.v2.display.text.TextComponent
 import xyz.bluspring.unitytranslate.api.v2.util.ARGBHelper.withAlpha
 import xyz.bluspring.unitytranslate.client.ClientPlatformProxy
-import xyz.bluspring.unitytranslate.client.gui.LogoTransitionOverlay
+import xyz.bluspring.unitytranslate.client.gui.TextureReferences
 import xyz.bluspring.unitytranslate.client.gui.screen.FirstStartupScreen
 
 class DownloadIntroSequence(parent: FirstStartupScreen) : IntroSequence(parent) {
@@ -39,7 +39,7 @@ class DownloadIntroSequence(parent: FirstStartupScreen) : IntroSequence(parent) 
 
         graphics.pushMatrix()
         graphics.translate(graphics.width / 2f - (size / 2f), this.downloadText.bounds().top / 2f - Mth.lerp(CommonEasing.SMOOTH.getValue(transitionProgress), 24f, 32f))
-        graphics.blitWithColor(0f, 0f, size, size, 0f, 0f, 1f, 1f, LogoTransitionOverlay.logoTexture, (-1).withAlpha(CommonEasing.SMOOTH.getValue(transitionProgress)))
+        graphics.blitWithColor(0f, 0f, size, size, 0f, 0f, 1f, 1f, TextureReferences.Gui.LOGO, (-1).withAlpha(CommonEasing.SMOOTH.getValue(transitionProgress)))
         graphics.popMatrix()
     }
 }

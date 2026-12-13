@@ -10,7 +10,7 @@ import xyz.bluspring.unitytranslate.api.v2.client.util.CommonEasing
 import xyz.bluspring.unitytranslate.api.v2.display.text.TextComponent
 import xyz.bluspring.unitytranslate.api.v2.util.ARGBHelper.multiplyAlpha
 import xyz.bluspring.unitytranslate.api.v2.util.ARGBHelper.withAlpha
-import xyz.bluspring.unitytranslate.client.gui.LogoTransitionOverlay
+import xyz.bluspring.unitytranslate.client.gui.TextureReferences
 import xyz.bluspring.unitytranslate.client.gui.screen.FirstStartupScreen
 import xyz.bluspring.unitytranslate.util.PlatformConversion.withStyle
 
@@ -32,7 +32,7 @@ class FirstTimeIntroSequence(parent: FirstStartupScreen) : IntroSequence(parent)
 
         graphics.pushMatrix()
         graphics.translate(graphics.width / 2f - (size / 2f), (graphics.height / 2f - (size / 2f)) - Mth.lerp(CommonEasing.SMOOTH.getValue(transitionProgress), 0f, 32f))
-        graphics.blitWithColor(0f, 0f, size, size, 0f, 0f, 1f, 1f, LogoTransitionOverlay.logoTexture, if (this.isReversed)
+        graphics.blitWithColor(0f, 0f, size, size, 0f, 0f, 1f, 1f, TextureReferences.Gui.LOGO, if (this.isReversed)
             (-1).withAlpha(CommonEasing.SMOOTH.getValue(transitionProgress))
         else -1)
         graphics.popMatrix()

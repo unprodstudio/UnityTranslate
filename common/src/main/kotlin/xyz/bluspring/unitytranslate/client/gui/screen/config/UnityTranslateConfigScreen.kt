@@ -15,7 +15,7 @@ import xyz.bluspring.unitytranslate.api.v2.display.text.TextComponent
 import xyz.bluspring.unitytranslate.api.v2.util.ARGBHelper
 import xyz.bluspring.unitytranslate.api.v2.util.ARGBHelper.withAlpha
 import xyz.bluspring.unitytranslate.client.ClientPlatformProxy
-import xyz.bluspring.unitytranslate.client.gui.LogoTransitionOverlay
+import xyz.bluspring.unitytranslate.client.gui.TextureReferences
 import xyz.bluspring.unitytranslate.config.values.HiddenConfigValue
 
 class UnityTranslateConfigScreen : UTScreen() {
@@ -82,7 +82,7 @@ class UnityTranslateConfigScreen : UTScreen() {
             val logoSize = 64f
             val logoX = ConfigSection.SIDEBAR_WIDTH / 2f - (logoSize / 2f)
             val logoY = logoSize / 2f - 16f
-            graphics.blit(logoX, logoY, logoX + logoSize, logoY + logoSize, 0f, 0f, 1f, 1f, LogoTransitionOverlay.logoTexture)
+            graphics.blit(logoX, logoY, logoX + logoSize, logoY + logoSize, 0f, 0f, 1f, 1f, TextureReferences.Gui.LOGO)
 
             graphics.centeredText(font, TextComponent.literal("UnityTranslate").withStyle { it.withBold(true) }, logoX + (logoSize / 2f), logoY + logoSize + 12f, -1, true)
             graphics.centeredText(font, TextComponent.literal("v${PlatformProxy.instance.version} - ${PlatformProxy.instance.platform.name} ${PlatformProxy.instance.platform.gameVersion ?: PlatformProxy.instance.platform.version}"), logoX + (logoSize / 2f), logoY + logoSize + 12f + (font.lineHeight + 2),

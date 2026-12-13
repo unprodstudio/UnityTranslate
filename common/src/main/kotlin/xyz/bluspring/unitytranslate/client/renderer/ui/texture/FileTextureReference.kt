@@ -32,13 +32,15 @@ data class FileTextureReference(val texturePath: Path) : CloseableTextureReferen
     override val textureView: GpuTextureView
         get() {
             if (!::internalTexture.isInitialized) {
-                this.internalTexture = RenderSystem.getDevice().createTexture({ "UnityTranslate File Texture Reference to ${this.texturePath.name}" }, 0,
+                this.internalTexture = RenderSystem.getDevice().createTexture({ "UnityTranslate File Texture Reference to ${this.texturePath.name}" }, GpuTexture.USAGE_TEXTURE_BINDING or GpuTexture.USAGE_RENDER_ATTACHMENT or GpuTexture.USAGE_COPY_DST,
                     when (this.nativeImage.format()) {
                         NativeImage.Format.RGBA -> GpuFormat.RGBA8_UNORM
                         NativeImage.Format.RGB -> GpuFormat.RGB8_UNORM
                         NativeImage.Format.LUMINANCE_ALPHA -> GpuFormat.D32_FLOAT_S8_UINT
                         NativeImage.Format.LUMINANCE -> GpuFormat.D32_FLOAT
-                    }, this.nativeImage.width, this.nativeImage.height, 0, 0)
+                    }, this.nativeImage.width, this.nativeImage.height, 1, 1)
+
+                this.nativeImage.writeToGpuTexture(RenderSystem.getDevice().createCommandEncoder(), this.internalTexture)
 
                 this.internalTextureView = RenderSystem.getDevice().createTextureView(this.internalTexture)
             }
