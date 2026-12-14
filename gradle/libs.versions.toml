@@ -54,7 +54,7 @@ talk-balloons = "1.6.7"
 modernnetworking = "2.0.1"
 
 # https://github.com/BluSpring/SunsetConfig/blob/main/build.gradle.kts#L23
-sunset = "1.2.0"
+sunset = "1.3.4"
 
 # https://maven.maxhenkel.de/#/releases/de/maxhenkel/voicechat/voicechat-api
 voicechat-api = "2.6.27"
