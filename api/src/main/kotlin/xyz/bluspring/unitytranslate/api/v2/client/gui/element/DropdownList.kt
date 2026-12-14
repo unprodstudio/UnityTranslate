@@ -8,6 +8,8 @@ import xyz.bluspring.unitytranslate.api.v2.client.InputValue.Companion.eq
 import xyz.bluspring.unitytranslate.api.v2.client.InputValue.Companion.fromPlatform
 import xyz.bluspring.unitytranslate.api.v2.client.gui.UIElement
 import xyz.bluspring.unitytranslate.api.v2.client.gui.UIGraphics
+import xyz.bluspring.unitytranslate.api.v2.client.gui.element.scroll.ScrollHandler
+import xyz.bluspring.unitytranslate.api.v2.client.gui.element.scroll.ScrollableElement
 import xyz.bluspring.unitytranslate.api.v2.client.gui.font.FontReference
 import xyz.bluspring.unitytranslate.api.v2.client.theme.ThemeConfig
 import xyz.bluspring.unitytranslate.api.v2.client.util.ScreenRectangle
@@ -19,8 +21,8 @@ import kotlin.math.floor
 import kotlin.reflect.KMutableProperty
 
 class DropdownList<E : Comparable<E>>(
-    val x: Float, val y: Float,
-    val width: Float, val height: Float,
+    override val x: Float, override val y: Float,
+    override val width: Float, override val height: Float,
 
     val font: FontReference,
     elements: suspend () -> Collection<E>,
@@ -31,7 +33,17 @@ class DropdownList<E : Comparable<E>>(
 
     validator: (E) -> Boolean = { true },
     private val tooltip: (E?) -> TextComponent = { TextComponent.empty() },
-) : UIElement(), FadeableUIElement {
+) : UIElement(), FadeableUIElement, ScrollableElement {
+    override val maxScrollX: Float
+        get() = 0f
+
+    override val maxScrollY: Float
+        get() {
+            val elements = this.elements
+            val usableScreenHeight = UnityTranslateApi.instance.client.viewportHeight - this.y - this.height - 2
+            return this.height * elements.size
+        }
+
     fun interface DropdownCallback<E> {
         fun onDropdownEvent(item: E)
     }
@@ -94,7 +106,8 @@ class DropdownList<E : Comparable<E>>(
     private var currentIndex = 0
     private var lastStoredIndex = 0
     private var isOpened = false
-    private var scrollOffset = 0.0
+
+    override val scrollHandler = ScrollHandler(this, false)
 
     val selected: E?
         get() {
@@ -225,9 +238,9 @@ class DropdownList<E : Comparable<E>>(
 
                 graphics.enableScissor(this.x.toInt(), yStart.toInt() + 1, this.width.toInt(), maxAreaHeight.toInt() - 2)
                 graphics.pushMatrix()
-                graphics.translate(0f, this.scrollOffset.toFloat())
+                graphics.translate(0f, -this.scrollY)
 
-                val adjustedMouseY = mouseY - this.scrollOffset.toFloat()
+                val adjustedMouseY = mouseY - this.scrollY
 
                 for (i in elements.indices) {
                     val y = yStart + (i * this.height)
@@ -278,15 +291,7 @@ class DropdownList<E : Comparable<E>>(
                 )
 
                 if (shouldShowScroll) {
-                    val elementsPerHeight = maxAreaHeight / this.height
-                    val scrollHeight = elementsPerHeight / elements.size
-
-                    val scrollYOffset = (this.scrollOffset.toFloat() / elementHeight) * maxAreaHeight
-                    val scrollbarMatrix = ColorConfig.separateMatrix(ThemeConfig.scrollbar)
-                    graphics.fill(this.x + this.width - 1, yStart - scrollYOffset + 1, this.x + this.width, yStart - scrollYOffset + (maxAreaHeight * scrollHeight) - 1,
-                        scrollbarMatrix.topLeft.multiplyAlpha(this.opacity), scrollbarMatrix.topRight.multiplyAlpha(this.opacity),
-                        scrollbarMatrix.bottomLeft.multiplyAlpha(this.opacity), scrollbarMatrix.bottomRight.multiplyAlpha(this.opacity),
-                    )
+                    this.scrollHandler.submitScrollbar(graphics, partialTick, mouseX, mouseY)
                 }
             }
         }
@@ -303,7 +308,7 @@ class DropdownList<E : Comparable<E>>(
         val maxAreaHeight = elementHeight.coerceAtMost(usableScreenHeight - 4)
 
         if (this.isOpened && mouseX >= this.x && mouseX <= this.x + this.width && mouseY >= this.y + height + 2 && mouseY <= this.y + this.height + 2 + maxAreaHeight) {
-            this.scrollOffset = Math.clamp((-elementHeight + maxAreaHeight).toDouble(), 0.0, scrollOffset + (scrollY * 9.0))
+            this.scrollHandler.scroll(scrollX, scrollY)
             return true
         }
 
@@ -315,13 +320,16 @@ class DropdownList<E : Comparable<E>>(
             this.isOpened = !this.isOpened
             this.lastStoredIndex = this.currentIndex
         } else if (button eq InputValue.MOUSE_BUTTON_LEFT && this.isOpened) {
+            if (this.scrollHandler.tryClickScrollbar(mouseX, mouseY))
+                return true
+
             val elements = this.elements
             val usableScreenHeight = UnityTranslateApi.instance.client.viewportHeight - this.y - this.height - 2
             val elementHeight = (this.height * elements.size)
             val maxAreaHeight = elementHeight.coerceAtMost(usableScreenHeight - 4)
 
             if (mouseX >= this.x && mouseX <= this.x + this.width && mouseY >= this.y + height + 2 && mouseY <= this.y + this.height + 2 + maxAreaHeight) {
-                val mouseY = mouseY - this.scrollOffset.toFloat()
+                val mouseY = mouseY - this.scrollY
                 val yOffset = mouseY - (this.y + height + 2)
                 val index = Math.clamp(0, elements.lastIndex, ((yOffset / elementHeight * elements.size)).toInt())
 
@@ -342,6 +350,13 @@ class DropdownList<E : Comparable<E>>(
         return super.mouseClicked(mouseX, mouseY, button)
     }
 
+    override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean {
+        if (this.scrollHandler.tryReleaseScrollbar(mouseX, mouseY))
+            return true
+
+        return super.mouseReleased(mouseX, mouseY, button)
+    }
+
     override fun keyPressed(key: Int, scanCode: Int, modifiers: Int): Boolean {
         if (this.isOpened) {
             val elements = this.elements
@@ -349,7 +364,7 @@ class DropdownList<E : Comparable<E>>(
             val elementHeight = (this.height * elements.size)
             val maxAreaHeight = elementHeight.coerceAtMost(usableScreenHeight - 4)
 
-            val topVisibleArea = this.y + this.height + 2 - this.scrollOffset
+            val topVisibleArea = this.y + this.height + 2 - this.scrollY
             val bottomVisibleArea = topVisibleArea + maxAreaHeight
 
             when (key.fromPlatform()) {
@@ -373,7 +388,7 @@ class DropdownList<E : Comparable<E>>(
                     // FIXME: balloon languages hate this for some reason.
                     val yPos = this.y + this.height + 2 + (this.currentIndex * this.height)
                     if (yPos !in topVisibleArea..bottomVisibleArea) {
-                        this.scrollOffset = Math.clamp((-elementHeight + maxAreaHeight).toDouble(), 0.0, (maxAreaHeight - yPos).toDouble())
+                        this.scrollHandler.scrollY(maxAreaHeight - yPos)
                     }
 
                     return true
@@ -388,7 +403,7 @@ class DropdownList<E : Comparable<E>>(
                     // key down moving the scroll box
                     val yPos = this.y + this.height + 2 + (this.currentIndex * this.height) + this.height
                     if (yPos !in topVisibleArea..bottomVisibleArea) {
-                        this.scrollOffset = Math.clamp((-elementHeight + maxAreaHeight).toDouble(), 0.0, (maxAreaHeight - yPos + maxAreaHeight).toDouble())
+                        this.scrollHandler.scrollY(maxAreaHeight - yPos + maxAreaHeight)
                     }
 
                     return true

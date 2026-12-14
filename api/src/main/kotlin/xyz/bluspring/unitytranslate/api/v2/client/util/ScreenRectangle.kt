@@ -10,6 +10,8 @@ data class ScreenRectangle(
     val x: Int, val y: Int,
     val width: Int, val height: Int,
 ) {
+    constructor(x: Float, y: Float, width: Float, height: Float) : this(x.toInt(), y.toInt(), width.toInt(), height.toInt())
+
     val top: Int
         get() = this.y
 

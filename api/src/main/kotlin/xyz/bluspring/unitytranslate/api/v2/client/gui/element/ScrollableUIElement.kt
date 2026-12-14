@@ -7,8 +7,8 @@ import xyz.bluspring.unitytranslate.api.v2.client.gui.element.scroll.ScrollableE
 import xyz.bluspring.unitytranslate.api.v2.client.util.ScreenRectangle
 
 open class ScrollableUIElement(
-    override val x: Int, override val y: Int,
-    override val width: Int, override val height: Int
+    override val x: Float, override val y: Float,
+    override val width: Float, override val height: Float
 ) : UIElement(), ScrollableElement {
     override val scrollHandler = ScrollHandler(this)
 
@@ -30,7 +30,7 @@ open class ScrollableUIElement(
     }
 
     override fun submit(graphics: UIGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
-        graphics.enableScissor(0, 0, this.width, this.height)
+        graphics.enableScissor(0, 0, this.width.toInt(), this.height.toInt())
 
         graphics.pushMatrix()
         graphics.translate(-scrollX, -scrollY)

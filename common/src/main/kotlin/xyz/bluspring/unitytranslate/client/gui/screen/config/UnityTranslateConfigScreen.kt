@@ -48,7 +48,7 @@ class UnityTranslateConfigScreen : UTScreen() {
         this.sections += ConfigSection(this, "plugins", pluginConfigs)
 
         val font = ClientPlatformProxy.instance.defaultFont
-        this.addChild(StackedScrollableUIElement(ConfigSection.SIDEBAR_WIDTH + 4, 6, width - 175 - 4, height - 24 - 6, 24f, this.sections))
+        this.addChild(StackedScrollableUIElement(ConfigSection.SIDEBAR_WIDTH + 4f, 6f, width - 175 - 4f, height - 24 - 6f, 24f, this.sections))
         this.addChild(UIButton(width - 80f, height - 20f, 75f, 16f, TextComponent.translatable("unitytranslate.button.done"), font) {
             ClientPlatformProxy.instance.closeScreen()
         })

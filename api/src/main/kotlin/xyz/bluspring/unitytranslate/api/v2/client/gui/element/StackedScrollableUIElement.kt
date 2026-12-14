@@ -8,7 +8,7 @@ import xyz.bluspring.unitytranslate.api.v2.client.gui.element.scroll.ScrollableE
 import xyz.bluspring.unitytranslate.api.v2.client.util.ScreenRectangle
 
 open class StackedScrollableUIElement(
-    override val x: Int, override val y: Int, override val width: Int, override val height: Int,
+    override val x: Float, override val y: Float, override val width: Float, override val height: Float,
     val ySpacing: Float, private val elements: Collection<UIElement>
 ) : UIElement(), ScrollableElement {
     override val scrollHandler = ScrollHandler(this)
@@ -39,10 +39,10 @@ open class StackedScrollableUIElement(
     }
 
     override fun submit(graphics: UIGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
-        graphics.enableScissor(this.x, this.y, this.width, this.height)
+        graphics.enableScissor(this.x.toInt(), this.y.toInt(), this.width.toInt(), this.height.toInt())
 
         graphics.pushMatrix()
-        graphics.translate(this.x.toFloat(), this.y.toFloat())
+        graphics.translate(this.x, this.y)
         graphics.translate(-scrollX, -scrollY)
 
         var yOffset = 0f
@@ -50,7 +50,7 @@ open class StackedScrollableUIElement(
             graphics.pushMatrix()
             graphics.translate(0f, yOffset)
 
-            element.submit(graphics, partialTick, mouseX + scrollX.toInt() - this.x, mouseY - yOffset.toInt() + scrollY.toInt() - this.y)
+            element.submit(graphics, partialTick, mouseX + scrollX.toInt() - this.x.toInt(), mouseY - yOffset.toInt() + scrollY.toInt() - this.y.toInt())
             yOffset += element.bounds().height + this.ySpacing
 
             graphics.popMatrix()
