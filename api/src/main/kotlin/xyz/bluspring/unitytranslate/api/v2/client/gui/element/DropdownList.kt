@@ -206,86 +206,88 @@ class DropdownList<E : Comparable<E>>(
         var currentTooltip: TextComponent? = null
 
         if (this.isOpened) {
-            val elements = this.elements
-            val usableScreenHeight = UnityTranslateApi.instance.client.viewportHeight - this.y - this.height - 2
-            val elementHeight = (this.height * elements.size)
-            val maxAreaHeight = elementHeight.coerceAtMost(usableScreenHeight - 4)
+            graphics.submitDelayedTask {
+                val elements = this.elements
+                val usableScreenHeight = UnityTranslateApi.instance.client.viewportHeight - this.y - this.height - 2
+                val elementHeight = (this.height * elements.size)
+                val maxAreaHeight = elementHeight.coerceAtMost(usableScreenHeight - 4)
 
-            val yStart = (this.y + this.height + 2)
+                val yStart = (this.y + this.height + 2)
 
-            val shouldShowScroll = maxAreaHeight != elementHeight
+                val shouldShowScroll = maxAreaHeight != elementHeight
 
-            val dropdownOpenBgMatrix = ColorConfig.separateMatrix(ThemeConfig.dropdownOpenBackground)
-            graphics.flushLayer()
-            graphics.fill(this.x, yStart, this.x + this.width, yStart + maxAreaHeight,
-                dropdownOpenBgMatrix.topLeft.multiplyAlpha(this.opacity), dropdownOpenBgMatrix.topRight.multiplyAlpha(this.opacity),
-                dropdownOpenBgMatrix.bottomLeft.multiplyAlpha(this.opacity), dropdownOpenBgMatrix.bottomRight.multiplyAlpha(this.opacity),
-            )
-
-            graphics.enableScissor(this.x.toInt(), yStart.toInt() + 1, this.width.toInt(), maxAreaHeight.toInt() - 2)
-            graphics.pushMatrix()
-            graphics.translate(0f, this.scrollOffset.toFloat())
-
-            val adjustedMouseY = mouseY - this.scrollOffset.toFloat()
-
-            for (i in elements.indices) {
-                val y = yStart + (i * this.height)
-
-                val isHovered = mouseX >= this.x && adjustedMouseY >= y && mouseX <= (this.x + this.width) && adjustedMouseY <= (y + this.height)
-                val isDisabled = !this.validator(elements[i])
-                val colorWithHover = if (isDisabled)
-                    ThemeConfig.dropdownTextItemDisabled
-                else if (isHovered)
-                    ThemeConfig.dropdownTextItemHover
-                else if (this.selected == elements[i])
-                    ThemeConfig.dropdownTextItemSelected
-                else
-                    ThemeConfig.dropdownTextItem
-
-                val text = this.visualizer(elements[i])
-                val maxWidth = this.width.toInt() - 15
-
-                if (isHovered) {
-                    graphics.pushMatrix()
-
-                    val textWidth = font.width(text)
-                    if (textWidth > maxWidth) {
-                        graphics.translate(-Math.lerp((this.currentTick + (partialTick * (if (this.isReversing) -1f else 1f))) / this.maxScrollTick.toFloat(), 0f, (maxWidth - textWidth).toFloat()), 0f)
-                    }
-
-                    graphics.text(this.font, text, this.x + 4, y + 4f, colorWithHover.multiplyAlpha(this.opacity), true)
-
-                    graphics.popMatrix()
-
-                    val tooltip = this.tooltip(elements[i])
-
-                    if (tooltip.string.isNotEmpty()) {
-                        currentTooltip = tooltip
-                    }
-                } else {
-                    graphics.text(this.font, ellipsize(text, maxWidth), this.x + 4, y + 4f, colorWithHover.multiplyAlpha(this.opacity), true)
-                }
-            }
-
-            graphics.popMatrix()
-            graphics.disableScissor()
-
-            val outlineMatrix = ColorConfig.separateMatrix(ThemeConfig.dropdownOpenOutline)
-            graphics.outline(this.x, this.y + this.height + 2, this.x + this.width, this.y + this.height + 2 + maxAreaHeight, 1f,
-                outlineMatrix.topLeft.multiplyAlpha(this.opacity), outlineMatrix.topRight.multiplyAlpha(this.opacity),
-                outlineMatrix.bottomLeft.multiplyAlpha(this.opacity), outlineMatrix.bottomRight.multiplyAlpha(this.opacity),
-            )
-
-            if (shouldShowScroll) {
-                val elementsPerHeight = maxAreaHeight / this.height
-                val scrollHeight = elementsPerHeight / elements.size
-
-                val scrollYOffset = (this.scrollOffset.toFloat() / elementHeight) * maxAreaHeight
-                val scrollbarMatrix = ColorConfig.separateMatrix(ThemeConfig.scrollbar)
-                graphics.fill(this.x + this.width - 1, yStart - scrollYOffset + 1, this.x + this.width, yStart - scrollYOffset + (maxAreaHeight * scrollHeight) - 1,
-                    scrollbarMatrix.topLeft.multiplyAlpha(this.opacity), scrollbarMatrix.topRight.multiplyAlpha(this.opacity),
-                    scrollbarMatrix.bottomLeft.multiplyAlpha(this.opacity), scrollbarMatrix.bottomRight.multiplyAlpha(this.opacity),
+                val dropdownOpenBgMatrix = ColorConfig.separateMatrix(ThemeConfig.dropdownOpenBackground)
+                graphics.flushLayer()
+                graphics.fill(this.x, yStart, this.x + this.width, yStart + maxAreaHeight,
+                    dropdownOpenBgMatrix.topLeft.multiplyAlpha(this.opacity), dropdownOpenBgMatrix.topRight.multiplyAlpha(this.opacity),
+                    dropdownOpenBgMatrix.bottomLeft.multiplyAlpha(this.opacity), dropdownOpenBgMatrix.bottomRight.multiplyAlpha(this.opacity),
                 )
+
+                graphics.enableScissor(this.x.toInt(), yStart.toInt() + 1, this.width.toInt(), maxAreaHeight.toInt() - 2)
+                graphics.pushMatrix()
+                graphics.translate(0f, this.scrollOffset.toFloat())
+
+                val adjustedMouseY = mouseY - this.scrollOffset.toFloat()
+
+                for (i in elements.indices) {
+                    val y = yStart + (i * this.height)
+
+                    val isHovered = mouseX >= this.x && adjustedMouseY >= y && mouseX <= (this.x + this.width) && adjustedMouseY <= (y + this.height)
+                    val isDisabled = !this.validator(elements[i])
+                    val colorWithHover = if (isDisabled)
+                        ThemeConfig.dropdownTextItemDisabled
+                    else if (isHovered)
+                        ThemeConfig.dropdownTextItemHover
+                    else if (this.selected == elements[i])
+                        ThemeConfig.dropdownTextItemSelected
+                    else
+                        ThemeConfig.dropdownTextItem
+
+                    val text = this.visualizer(elements[i])
+                    val maxWidth = this.width.toInt() - 15
+
+                    if (isHovered) {
+                        graphics.pushMatrix()
+
+                        val textWidth = font.width(text)
+                        if (textWidth > maxWidth) {
+                            graphics.translate(-Math.lerp((this.currentTick + (partialTick * (if (this.isReversing) -1f else 1f))) / this.maxScrollTick.toFloat(), 0f, (maxWidth - textWidth).toFloat()), 0f)
+                        }
+
+                        graphics.text(this.font, text, this.x + 4, y + 4f, colorWithHover.multiplyAlpha(this.opacity), true)
+
+                        graphics.popMatrix()
+
+                        val tooltip = this.tooltip(elements[i])
+
+                        if (tooltip.string.isNotEmpty()) {
+                            currentTooltip = tooltip
+                        }
+                    } else {
+                        graphics.text(this.font, ellipsize(text, maxWidth), this.x + 4, y + 4f, colorWithHover.multiplyAlpha(this.opacity), true)
+                    }
+                }
+
+                graphics.popMatrix()
+                graphics.disableScissor()
+
+                val outlineMatrix = ColorConfig.separateMatrix(ThemeConfig.dropdownOpenOutline)
+                graphics.outline(this.x, this.y + this.height + 2, this.x + this.width, this.y + this.height + 2 + maxAreaHeight, 1f,
+                    outlineMatrix.topLeft.multiplyAlpha(this.opacity), outlineMatrix.topRight.multiplyAlpha(this.opacity),
+                    outlineMatrix.bottomLeft.multiplyAlpha(this.opacity), outlineMatrix.bottomRight.multiplyAlpha(this.opacity),
+                )
+
+                if (shouldShowScroll) {
+                    val elementsPerHeight = maxAreaHeight / this.height
+                    val scrollHeight = elementsPerHeight / elements.size
+
+                    val scrollYOffset = (this.scrollOffset.toFloat() / elementHeight) * maxAreaHeight
+                    val scrollbarMatrix = ColorConfig.separateMatrix(ThemeConfig.scrollbar)
+                    graphics.fill(this.x + this.width - 1, yStart - scrollYOffset + 1, this.x + this.width, yStart - scrollYOffset + (maxAreaHeight * scrollHeight) - 1,
+                        scrollbarMatrix.topLeft.multiplyAlpha(this.opacity), scrollbarMatrix.topRight.multiplyAlpha(this.opacity),
+                        scrollbarMatrix.bottomLeft.multiplyAlpha(this.opacity), scrollbarMatrix.bottomRight.multiplyAlpha(this.opacity),
+                    )
+                }
             }
         }
 

@@ -118,6 +118,7 @@ interface UIGraphics {
 
     fun flushDelayedTasks()
     fun submitDelayedTask(runnable: Runnable)
+    fun submitDelayedTaskWithoutMatrix(runnable: Runnable)
 
     fun tooltip(tooltip: TextComponent) {
         val access = UnityTranslateApi.instance.client
@@ -138,7 +139,7 @@ interface UIGraphics {
         if (access.viewportHeight <= yPos + (split.size * font.lineHeight) + 5)
             yPos -= (yPos + (split.size * font.lineHeight) + 5) - access.viewportHeight + 4
 
-        submitDelayedTask {
+        submitDelayedTaskWithoutMatrix {
             (val topLeft, val topRight, val bottomRight) = ColorConfig.separateMatrix(ThemeConfig.tooltipBackground)
             this.fill(xPos, yPos, xPos + tooltipWidth, yPos + (split.size * font.lineHeight) + 5,
                 topLeft, topRight,
