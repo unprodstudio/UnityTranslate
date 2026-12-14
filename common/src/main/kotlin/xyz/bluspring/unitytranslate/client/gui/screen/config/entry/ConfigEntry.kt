@@ -128,6 +128,7 @@ abstract class ConfigEntry<E, T : ConfigValue<E>>(
                 }
             }
             is ConfigCategory -> ConfigCategoryEntry(xPos, yPos, minWidth, minHeight, rootKey, font, value)
+            is DispatchedDropdownReflectingConfigValue -> DispatchedDropdownConfigEntry(xPos, yPos, minWidth, minHeight, rootKey, font, value)
             is ValuesWrappingConfigValue -> ConfigValuesEntry(xPos, yPos, minWidth, minHeight, rootKey, font, value)
             else -> {
                 UnityTranslate.logger.error("Invalid entry type: $value (${value.fullId}, ${value.type})")

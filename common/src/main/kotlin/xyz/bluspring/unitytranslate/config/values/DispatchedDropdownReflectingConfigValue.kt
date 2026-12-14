@@ -7,10 +7,24 @@ import xyz.bluspring.unitytranslate.api.v2.config.ConfigBuilder
 import xyz.bluspring.unitytranslate.api.v2.config.DispatchedDropdownConfigValueBuilder
 import xyz.bluspring.unitytranslate.config.builders.SunsetWrappedConfigBuilder
 import xyz.bluspring.unitytranslate.hacks.SunsetHacks
+import xyz.bluspring.unitytranslate.util.OrderedEntry
 import kotlin.reflect.KMutableProperty
 
 open class DispatchedDropdownReflectingConfigValue<T : Any>(id: String, codec: Codec<T>, property: KMutableProperty<T>, owner: Any? = null, val typeGetter: (T) -> String, dispatcher: DispatchedDropdownConfigValueBuilder<T>.() -> Unit) : ReflectingConfigValue<T>(id, codec, property, owner), DispatchedDropdownConfigValueBuilder<T>, ValuesWrappingConfigValue {
-    private val values = mutableListOf<T>()
+    val values: List<T>
+        field = mutableListOf<T>()
+
+    var wrappedValue: OrderedEntry<T>
+        get() {
+            val value = this.value
+            val index = this.values.indexOf(value)
+
+            return OrderedEntry(value, index)
+        }
+        set(value) {
+            this.value = value.value
+        }
+
     private val valuesByType = mutableMapOf<T, Lazy<List<ConfigValue<*>>>>()
     override val configValues: List<ConfigValue<*>>
         get() = this.valuesByType[this.value]?.value ?: emptyList()
