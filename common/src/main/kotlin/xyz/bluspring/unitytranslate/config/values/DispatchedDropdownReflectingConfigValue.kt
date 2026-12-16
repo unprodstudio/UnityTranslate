@@ -25,9 +25,9 @@ open class DispatchedDropdownReflectingConfigValue<T : Any>(id: String, codec: C
             this.value = value.value
         }
 
-    private val valuesByType = mutableMapOf<T, Lazy<List<ConfigValue<*>>>>()
+    private val valuesByType = mutableMapOf<String, Lazy<List<ConfigValue<*>>>>()
     override val configValues: List<ConfigValue<*>>
-        get() = this.valuesByType[this.value]?.value ?: emptyList()
+        get() = this.valuesByType[this.typeGetter(this.value)]?.value ?: emptyList()
 
     init {
         dispatcher(this)
@@ -41,7 +41,7 @@ open class DispatchedDropdownReflectingConfigValue<T : Any>(id: String, codec: C
         this.values.add(value)
 
         val type = this.typeGetter(value)
-        this.valuesByType[value] = lazy {
+        this.valuesByType[type] = lazy {
             val configBuilder = SunsetWrappedConfigBuilder(SunsetHacks.createBuilder("${this.fullId}.$type"))
             builder(configBuilder, value)
 
