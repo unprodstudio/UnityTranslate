@@ -26,6 +26,11 @@ loom.accessWidenerPath = "fabric/src/main/resources/unitytranslate_${if (shouldR
     rootProject.file(this)
 }
 
+loom.runConfigs.forEach {
+    it.jvmArguments.add("-XX:+AllowEnhancedClassRedefinition")
+    it.jvmArguments.add("-XX:+IgnoreUnrecognizedVMOptions")
+}
+
 val elementaConfig by configurations.creating {
     val relocated = registerRelocationAttribute("elementa-relocated") {
         relocate("gg.essential", "xyz.bluspring.unitytranslate.fork.elementa")

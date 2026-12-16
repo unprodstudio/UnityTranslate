@@ -100,8 +100,8 @@ open class StackedScrollableUIElement(
     }
 
     override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
-        val mouseX = mouseX + scrollX - this.x
-        var mouseY = mouseY + scrollY - this.y
+        val mouseX = mouseX + this.scrollX - this.x
+        var mouseY = mouseY + this.scrollY - this.y
 
         for (element in this.children) {
             if (element.mouseScrolled(mouseX, mouseY, scrollX, scrollY))
