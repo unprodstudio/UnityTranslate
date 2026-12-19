@@ -3,20 +3,25 @@ package xyz.bluspring.unitytranslate.standalone
 import com.google.gson.JsonParser
 import com.mojang.blaze3d.pipeline.MainTarget
 import com.mojang.blaze3d.platform.*
-import com.mojang.blaze3d.systems.*
-import com.mojang.renderpearl.api.device.GpuDebugOptions
-import com.mojang.renderpearl.api.device.GpuDevice
-import com.mojang.renderpearl.api.device.GpuSurface
+import com.mojang.blaze3d.systems.RenderSystem
+import com.mojang.renderpearl.api.device.*
 import com.mojang.renderpearl.backend.vulkan.VulkanBackend
+import com.sun.jna.Pointer
+import com.sun.jna.platform.win32.User32
+import com.sun.jna.platform.win32.WinDef
+import com.sun.jna.platform.win32.WinUser
 import net.minecraft.client.DeltaTracker
 import net.minecraft.client.FramerateLimiter
 import net.minecraft.util.Util
 import net.minecraft.util.profiling.Profiler
 import net.minecraft.util.thread.ReentrantBlockableEventLoop
-import org.lwjgl.glfw.GLFW
+import org.lwjgl.sdl.SDLProperties
+import org.lwjgl.sdl.SDLVideo
+import org.lwjgl.system.MemoryUtil
 import xyz.bluspring.unitytranslate.UnityTranslate
 import xyz.bluspring.unitytranslate.api.v2.client.gui.screen.UTScreen
 import xyz.bluspring.unitytranslate.client.renderer.BatchedGuiRenderer
+import xyz.bluspring.unitytranslate.client.renderer.GpuFormat
 import xyz.bluspring.unitytranslate.client.renderer.UnityTranslateGui
 import xyz.bluspring.unitytranslate.client.renderer.ui.BatchedUIGraphics
 import xyz.bluspring.unitytranslate.shared.HandledException
@@ -53,18 +58,29 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
 
         for (backend in backends) {
             try {
-                GLFW.glfwDefaultWindowHints()
-                GLFW.glfwWindowHint(GLFW.GLFW_TRANSPARENT_FRAMEBUFFER, GLFW.GLFW_TRUE) // transparent background :D
-//                GLFW.glfwWindowHint(GLFW.GLFW_DECORATED, GLFW.GLFW_FALSE) // Borderless window
-//                GLFW.glfwWindowHint(GLFW.GLFW_MOUSE_PASSTHROUGH, GLFW.GLFW_TRUE) // Allow clicking the mouse through the window
-
-                window = Window(this, DisplayData(843, 600, OptionalInt.empty(), OptionalInt.empty(), false), null, false, "UnityTranslate", MonitorManager(), backend)
-                device = backend.createDevice(GpuDebugOptions(0, false, false, false))
-                GLFW.glfwShowWindow(window.handle())
-
+                device = backend.createDevice("UnityTranslate", 1, GpuDebugOptions(0, false, false, false, false, false))
                 val deviceInfo = device.deviceInfo
-                val maxSize = deviceInfo.limits.maxTextureSize
-                GLFW.glfwSetWindowSizeLimits(window.handle(), -1, -1, maxSize, maxSize)
+
+                val backend = WrappedBackend(backend,
+                    SDLVideo.SDL_WINDOW_TRANSPARENT // transparent background :D
+                    or SDLVideo.SDL_WINDOW_BORDERLESS // Borderless window
+                )
+
+                window = Window(this, DisplayData(843, 600, OptionalInt.empty(), OptionalInt.empty(), false), null, false, "UnityTranslate", MonitorManager(), backend,
+                    deviceInfo.limits.maxTextureSizeForFormat(GpuFormat.RGBA8_UNORM))
+                window.show()
+
+                // FIXME: SDL3 only adds in mouse passthrough in SDL 3.6!
+                //        Might need to wait for Minecraft 27.1... LWJGL still hasn't released an update.
+                //        https://github.com/libsdl-org/SDL/commit/99546321e4e10c3a4cac0e9be733c1305d4e339d
+                //        In the meantime, we're gonna do this.
+                val properties = SDLVideo.SDL_GetWindowProperties(window.handle())
+                val hwndPtr = SDLProperties.SDL_GetPointerProperty(properties, SDLVideo.SDL_PROP_WINDOW_WIN32_HWND_POINTER, MemoryUtil.NULL)
+                if (hwndPtr != MemoryUtil.NULL) {
+                    val hwnd = WinDef.HWND(Pointer(hwndPtr))
+                    val original = User32.INSTANCE.GetWindowLongPtr(hwnd, WinUser.GWL_EXSTYLE).toLong()
+                    User32.INSTANCE.SetWindowLongPtr(hwnd, WinUser.GWL_EXSTYLE, Pointer.createConstant(original or WinUser.WS_EX_LAYERED.toLong() or WinUser.WS_EX_TRANSPARENT.toLong()))
+                }
 
                 RenderSystem.initRenderer(device)
                 UnityTranslate.logger.info("Using graphics backend ${deviceInfo.backendName}, using drivers: ${deviceInfo.driverInfo}")
@@ -84,7 +100,7 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
         }
 
         this.window = window
-        this.windowSurface = device.createSurface(this.window.handle())
+        this.windowSurface = device.createSurface(this.window.handle(), { false }, false)
         this.framebuffer = MainTarget(843, 600)
 
         try {
@@ -102,7 +118,7 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
 
             while (this.running) {
                 try {
-                    RenderSystem.pollEvents()
+//                    RenderSystem.pollEvents()
                     this.runTick()
                 } catch (e: OutOfMemoryError) {
                     System.gc()
@@ -136,22 +152,22 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
         val profiler = Profiler.get()
         profiler.push("update")
         if (this.windowSurfaceNeedsReconfiguring || this.windowSurface.isSuboptimal && !this.surfaceIsInvalid) {
-            val width = IntArray(1)
-            val height = IntArray(1)
-            GLFW.glfwGetFramebufferSize(this.window.handle(), width, height)
-
-            if (width[0] != 0 || height[0] != 0) {
-                val presentMode = GpuSurface.PresentMode.getSupportedVsyncMode(this.windowSurface.supportedPresentModes(), false) // TODO: set up VSync?
-                val config = GpuSurface.Configuration(width[0], height[0], presentMode)
-
-                try {
-                    this.windowSurface.configure(config)
-                    this.surfaceIsInvalid = false
-                } catch (e: SurfaceException) {
-                    UnityTranslate.logger.warn("Couldn't configure surface to $config", e)
-                    this.surfaceIsInvalid = true
-                }
-            }
+//            val width = IntArray(1)
+//            val height = IntArray(1)
+//            GLFW.glfwGetFramebufferSize(this.window.handle(), width, height)
+//
+//            if (width[0] != 0 || height[0] != 0) {
+//                val presentMode = GpuSurface.PresentMode.getSupportedVsyncMode(this.windowSurface.supportedPresentModes(), false) // TODO: set up VSync?
+//                val config = GpuSurface.Configuration(width[0], height[0], presentMode)
+//
+//                try {
+//                    this.windowSurface.configure(config)
+//                    this.surfaceIsInvalid = false
+//                } catch (e: SurfaceException) {
+//                    UnityTranslate.logger.warn("Couldn't configure surface to $config", e)
+//                    this.surfaceIsInvalid = true
+//                }
+//            }
 
             this.windowSurfaceNeedsReconfiguring = false
         }
@@ -228,6 +244,10 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
 
     override fun cursorEntered() {
         Mouse.cursorEntered()
+    }
+
+    override fun fullscreenStateChanged(fullscreen: Boolean) {
+        TODO("Not yet implemented")
     }
 
     override fun shouldRun(task: Runnable): Boolean {

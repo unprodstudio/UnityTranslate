@@ -130,7 +130,7 @@ fun main() {
 
             // Update the downloaded data
             if (downloadedData != null && downloadedData != currentDownloadedData) {
-                downloadedDataPath.writeText(DownloadedData.CODEC.encodeStart(JsonOps.INSTANCE, downloadedData).orThrow.toString())
+                downloadedDataPath.writeText(DownloadedData.CODEC.encodeStart(JsonOps.INSTANCE, downloadedData!!).orThrow.toString())
             }
 
             if (unityTranslateClass != null) {
