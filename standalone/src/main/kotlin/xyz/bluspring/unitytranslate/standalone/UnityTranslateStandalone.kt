@@ -78,6 +78,7 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
 
         for (backend in backends) {
             try {
+                backend.loadLibrary()
                 device = backend.createDevice("UnityTranslate", 1, GpuDebugOptions(0, false, false, false, false, false))
                 val deviceInfo = device.deviceInfo
 
