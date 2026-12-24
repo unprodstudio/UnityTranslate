@@ -31,6 +31,8 @@ allprojects {
         implementation(libs.bundles.kotlin)
         shadedDep(libs.bundles.kotlin)
 
+        shadedDep(libs.sunset)
+        implementation(libs.sunset)
         shadedDep(implementation(libs.datafixerupper.standalone.get())!!)
 
         implementation(libs.bundles.logging)
