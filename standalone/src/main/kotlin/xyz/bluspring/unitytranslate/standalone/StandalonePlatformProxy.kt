@@ -6,6 +6,7 @@ import xyz.bluspring.unitytranslate.UnityTranslate
 import xyz.bluspring.unitytranslate.api.v2.client.gui.font.FontReference
 import xyz.bluspring.unitytranslate.api.v2.client.gui.screen.UTScreen
 import xyz.bluspring.unitytranslate.minecraft.Blaze3DClientPlatformProxy
+import xyz.bluspring.unitytranslate.shared.PlatformInfo
 import xyz.bluspring.unitytranslate.standalone.input.Mouse
 import xyz.bluspring.unitytranslate.standalone.ui.StandaloneScreen
 import java.nio.file.Path
@@ -18,6 +19,8 @@ class StandalonePlatformProxy : Blaze3DClientPlatformProxy(), PlatformProxy {
     override val nativesDir: Path = Path("natives")
     override val isClient: Boolean
         get() = true
+    override val platform: PlatformInfo = PlatformInfo("Standalone", UnityTranslateStandalone.metadata.version, null)
+
     override val framebuffer: RenderTarget
         get() = UnityTranslateStandalone.framebuffer
 
@@ -28,6 +31,7 @@ class StandalonePlatformProxy : Blaze3DClientPlatformProxy(), PlatformProxy {
         get() = UnityTranslateStandalone.gameThread
     override val windowHandle: Long
         get() = UnityTranslateStandalone.window.handle()
+    override var username: String = "(unknown)"
     override val mouseX: Double
         get() = Mouse.x
     override val mouseY: Double
@@ -41,6 +45,12 @@ class StandalonePlatformProxy : Blaze3DClientPlatformProxy(), PlatformProxy {
         val screen = screen ?: StandaloneScreen()
         UnityTranslateStandalone.screen = screen
     }
+
+    override fun closeScreen() {
+        UnityTranslateStandalone.screen = StandaloneScreen()
+    }
+
+    override var activeLanguageCode: String = "en_us"
 
     override val viewportWidth: Int
         get() = UnityTranslateStandalone.window.screenWidth

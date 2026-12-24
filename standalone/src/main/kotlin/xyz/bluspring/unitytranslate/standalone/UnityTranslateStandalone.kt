@@ -12,11 +12,11 @@ import com.sun.jna.platform.win32.WinDef
 import com.sun.jna.platform.win32.WinUser
 import net.minecraft.client.DeltaTracker
 import net.minecraft.client.FramerateLimiter
+import net.minecraft.util.TimeSource
 import net.minecraft.util.Util
 import net.minecraft.util.profiling.Profiler
 import net.minecraft.util.thread.ReentrantBlockableEventLoop
-import org.lwjgl.sdl.SDLProperties
-import org.lwjgl.sdl.SDLVideo
+import org.lwjgl.sdl.*
 import org.lwjgl.system.MemoryUtil
 import xyz.bluspring.unitytranslate.UnityTranslate
 import xyz.bluspring.unitytranslate.api.v2.client.gui.screen.UTScreen
@@ -45,8 +45,28 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
 
     private var running = true
 
+    private fun initBackendSystem(): TimeSource.NanoTimeSource {
+        SdlDebug.init()
+        SDLInit.SDL_SetAppMetadataProperty(SDLInit.SDL_PROP_APP_METADATA_NAME_STRING, "UnityTranslate")
+        SDLInit.SDL_SetAppMetadataProperty(SDLInit.SDL_PROP_APP_METADATA_VERSION_STRING, metadata.version)
+        SDLInit.SDL_SetAppMetadataProperty(SDLInit.SDL_PROP_APP_METADATA_IDENTIFIER_STRING, "xyz.bluspring.unitytranslate")
+        SDLInit.SDL_SetAppMetadataProperty(SDLInit.SDL_PROP_APP_METADATA_CREATOR_STRING, "BluSpring")
+        SDLInit.SDL_SetAppMetadataProperty(SDLInit.SDL_PROP_APP_METADATA_COPYRIGHT_STRING, "Copyright BluSpring")
+        SDLInit.SDL_SetAppMetadataProperty(SDLInit.SDL_PROP_APP_METADATA_URL_STRING, "https://bluspring.xyz")
+        SDLInit.SDL_SetAppMetadataProperty(SDLInit.SDL_PROP_APP_METADATA_TYPE_STRING, "application")
+
+        SDLHints.SDL_SetHint(SDLHints.SDL_HINT_NO_SIGNAL_HANDLERS, "1")
+        SDLHints.SDL_SetHint(SDLHints.SDL_HINT_QUIT_ON_LAST_WINDOW_CLOSE, "0")
+        SDLHints.SDL_SetHint(SDLHints.SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH, "1")
+        SDLHints.SDL_SetHint(SDLHints.SDL_HINT_ENABLE_SCREEN_KEYBOARD, "0")
+        //SDLHints.SDL_SetHint("SDL_IME_IMPLEMENTED_UI", "composition")
+
+        check(SDLInit.SDL_Init(SDLInit.SDL_INIT_VIDEO)) { "Unable to initialize SDL: ${SDLError.SDL_GetError()}" }
+        return TimeSource.NanoTimeSource { SDLTimer.SDL_GetTicksNS() }
+    }
+
     init {
-        Util.setTimeSource(RenderSystem.initBackendSystem())
+        Util.setTimeSource(initBackendSystem())
         Thread.currentThread().name = "UnityTranslate Render Thread"
         RenderSystem.initRenderThread()
         Util.startTimerHackThread()
