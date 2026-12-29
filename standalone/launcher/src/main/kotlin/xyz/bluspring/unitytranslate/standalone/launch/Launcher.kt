@@ -76,7 +76,7 @@ fun buildUnityTranslatePath(version: String): Path {
     return librariesPath / "xyz/bluspring/unitytranslate/unitytranslate-standalone/$version/unitytranslate-standalone-$version.jar"
 }
 
-fun main() {
+fun main(args: Array<out String>) {
     if (GraphicsEnvironment.isHeadless()) {
         throw IllegalStateException("You're running UnityTranslate in a headless environment, which is not supported!")
     }
@@ -150,8 +150,8 @@ fun main() {
                 hasLaunched = true
 
                 // We're gonna use reflection to launch, so we are able to use the correct class loader.
-                val standaloneClass = classLoader.loadClass("xyz.bluspring.unitytranslate.standalone.UnityTranslateStandalone")
-                standaloneClass.getDeclaredMethod("init").invoke(null)
+                val standaloneClass = classLoader.loadClass("xyz.bluspring.unitytranslate.standalone.Main")
+                standaloneClass.getDeclaredMethod("main").invoke(null, args)
             } else {
                 // TODO: actually set up loading in production
             }
