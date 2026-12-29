@@ -24,6 +24,7 @@ import xyz.bluspring.unitytranslate.client.renderer.ui.awt.AWTRenderer
 import xyz.bluspring.unitytranslate.shared.HandledException
 import xyz.bluspring.unitytranslate.shared.Metadata
 import xyz.bluspring.unitytranslate.standalone.input.Mouse
+import xyz.bluspring.unitytranslate.standalone.input.SDLEventHandlerUT
 import xyz.bluspring.unitytranslate.standalone.resources.ShaderManager
 import xyz.bluspring.unitytranslate.standalone.resources.StandalonePackResources
 import xyz.bluspring.unitytranslate.standalone.ui.StandaloneScreen
@@ -35,6 +36,7 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
     val windowSurface: GpuSurface
     val deltaTracker = DeltaTracker.Timer(20f, 0L) { it }
     val framebuffer: MainTarget
+    val sdlEventHandler: SDLEventHandlerUT
     val gameThread: Thread = Thread.currentThread()
 
     var frameTimeNs: Long = 0
@@ -121,6 +123,7 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
         this.window = window
         this.windowSurface = device.createSurface(this.window.handle(), { false }, false)
         this.framebuffer = MainTarget(843, 600)
+        this.sdlEventHandler = SDLEventHandlerUT(window)
 
         try {
             this.window.setIcon(StandalonePackResources, IconSet.RELEASE)
@@ -142,7 +145,7 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
 
             while (this.running) {
                 try {
-//                    RenderSystem.pollEvents()
+                    this.sdlEventHandler.pollEvents() // TODO: RenderSystem.pollEvents
                     this.runTick()
                 } catch (e: OutOfMemoryError) {
                     System.gc()
