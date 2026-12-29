@@ -6,8 +6,9 @@ object FilteredClassLoader : ClassLoader() {
     }
 
     override fun loadClass(name: String, resolve: Boolean): Class<*>? {
-        if (name.startsWith("xyz.bluspring.unitytranslate.") || name.startsWith("xyz/bluspring/unitytranslate/")
-            || name.startsWith("xyz.bluspring.sunset.") || name.startsWith("xyz/bluspring/sunset/")
+        if (name.startsWith("xyz.bluspring.unitytranslate.") ||
+            name.startsWith("xyz.bluspring.modernnetworking.") ||
+            name.startsWith("xyz.bluspring.sunset.")
         )
             throw ClassNotFoundException(name)
 

@@ -140,6 +140,11 @@ object BatchedGuiRenderer {
         buffers.clear()
     }
 
+    fun clear() {
+        this.gameBuffers.clear()
+        this.screenBuffers.clear()
+    }
+
     @JvmRecord
     data class RenderSetupInfo(
         val pipeline: RenderPipeline,
