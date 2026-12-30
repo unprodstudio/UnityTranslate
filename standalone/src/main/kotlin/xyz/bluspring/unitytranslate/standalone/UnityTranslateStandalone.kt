@@ -1,6 +1,5 @@
 package xyz.bluspring.unitytranslate.standalone
 
-import com.google.gson.JsonParser
 import com.mojang.blaze3d.pipeline.MainTarget
 import com.mojang.blaze3d.pipeline.PipelineCache
 import com.mojang.blaze3d.platform.*
@@ -31,7 +30,8 @@ import xyz.bluspring.unitytranslate.standalone.ui.StandaloneScreen
 import java.util.*
 
 object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTranslate", true), WindowEventHandler {
-    val metadata = Metadata.parse(JsonParser.parseString(this::class.java.getResource("/metadata.json")!!.readText()).asJsonObject)
+    val metadata: Metadata
+        get() = StandaloneShared.metadata
     val window: Window
     val windowSurface: GpuSurface
     val deltaTracker = DeltaTracker.Timer(20f, 0L) { it }
@@ -138,7 +138,7 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
     }
 
     @JvmStatic
-    fun init() {
+    fun init(args: Array<out String>) {
         try {
             UnityTranslate.logger.info("Started UnityTranslate Standalone v${metadata.version} (build hash: ${metadata.buildHash})")
             UnityTranslate.init()

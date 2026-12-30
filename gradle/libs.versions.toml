@@ -79,6 +79,9 @@ netty = "4.2.19.Final"
 # https://mvnrepository.com/artifact/tech.kwik/kwik
 kwik = "0.12.3"
 
+classtransform = "1.15.1"
+asm = "9.11.1"
+
 [bundles]
 kotlin = [
     "kotlinx-coroutines-core", "kotlinx-coroutines-core-jvm", "kotlinx-coroutines-jdk8", "kotlinx-serialization-json"
@@ -87,6 +90,10 @@ logging = [
     "slf4j-api", "slf4j-log4j",
     "log4j-api", "log4j-core",
     "terminalconsoleappender"
+]
+classtransform = [
+    "classtransform",
+    "asm", "asm-commons", "asm-tree", "asm-analysis"
 ]
 
 [libraries]
@@ -131,6 +138,12 @@ joml = { module = "org.joml:joml", version.ref = "joml" }
 netty = { module = "io.netty:netty-all", version.ref = "netty" }
 
 kwik = { module = "tech.kwik:kwik", version.ref = "kwik" }
+
+classtransform = { module = "net.lenni0451.classtransform:core", version.ref = "classtransform" }
+asm = { module = "org.ow2.asm:asm", version.ref = "asm" }
+asm-commons = { module = "org.ow2.asm:asm-commons", version.ref = "asm" }
+asm-tree = { module = "org.ow2.asm:asm-tree", version.ref = "asm" }
+asm-analysis = { module = "org.ow2.asm:asm-analysis", version.ref = "asm" }
 
 [plugins]
 moddevgradle = { id = "net.neoforged.moddev" }

@@ -151,7 +151,7 @@ fun main(args: Array<out String>) {
 
                 // We're gonna use reflection to launch, so we are able to use the correct class loader.
                 val standaloneClass = classLoader.loadClass("xyz.bluspring.unitytranslate.standalone.Main")
-                standaloneClass.getDeclaredMethod("main").invoke(null, args)
+                standaloneClass.getDeclaredMethod("main", Array<String>::class.java).invoke(null, args)
             } else {
                 // TODO: actually set up loading in production
             }

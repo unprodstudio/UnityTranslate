@@ -40,6 +40,9 @@ allprojects {
 
         implementation(libs.bundles.logging)
         shadedDep(libs.bundles.logging)
+
+        implementation(libs.bundles.classtransform)
+        shadedDep(libs.bundles.classtransform)
     }
 }
 
