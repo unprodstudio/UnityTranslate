@@ -104,7 +104,7 @@ class SDLEventHandlerUT(val window: Window) {
         val action = if (event.type() == 1025) 1 else 0
         val buttonInfo = MouseButtonInfo(buttonEvent.button().toInt(), SDLKeyboard.SDL_GetModState().toInt())
         val handle = event.windowHandle
-//        UnityTranslateStandalone.execute { Mouse.onButton(handle, buttonInfo, action) }
+        UnityTranslateStandalone.execute { Mouse.onPress(handle, buttonInfo, action) }
     }
 
     private fun handleDropFileEvent(event: SDL_Event) {

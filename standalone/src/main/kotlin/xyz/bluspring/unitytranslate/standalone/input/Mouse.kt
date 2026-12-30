@@ -18,8 +18,8 @@ object Mouse {
 
     fun onMove(handle: Long, x: Double, y: Double) {
         if (handle == UnityTranslateStandalone.window.handle()) {
-            this.x = x
-            this.y = y
+            this.x = x / UnityTranslateStandalone.window.guiScale
+            this.y = y / UnityTranslateStandalone.window.guiScale
         }
     }
 

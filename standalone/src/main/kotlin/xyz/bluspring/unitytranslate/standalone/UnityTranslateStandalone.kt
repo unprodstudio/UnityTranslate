@@ -336,6 +336,7 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
 
     override fun resizeGui() {
         this.window.guiScale = this.window.calculateScale(2, false) // TODO: make GUI scale configurable
+        this.screen.setup(this.window.guiScaledWidth, this.window.guiScaledHeight)
     }
 
     override fun cursorEntered() {
