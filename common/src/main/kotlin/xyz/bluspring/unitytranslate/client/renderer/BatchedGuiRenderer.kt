@@ -69,7 +69,7 @@ object BatchedGuiRenderer {
         val draws = buffers.mapValues { it.value.build() }
 
         val framebuffer = ClientPlatformProxy.instance.framebuffer
-        this.projection.setupOrtho(1000f, 11000f, framebuffer.width.toFloat(), framebuffer.height.toFloat(), true)
+        this.projection.setupOrtho(1000f, 11000f, framebuffer.width.toFloat() / ClientPlatformProxy.instance.guiScale.toFloat(), framebuffer.height.toFloat() / ClientPlatformProxy.instance.guiScale.toFloat(), true)
         RenderSystem.setProjectionMatrix(this.projectionBuffer.getBuffer(this.projection), ProjectionType.ORTHOGRAPHIC)
 
         val dynamicTransforms = RenderSystem.getDynamicUniforms().writeTransform(Matrix4f().setTranslation(0f, 0f, -11000f))

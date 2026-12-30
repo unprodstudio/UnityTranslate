@@ -47,6 +47,9 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
 
     private var running = true
 
+    private var lastWidth = 0
+    private var lastHeight = 0
+
     private fun initBackendSystem(): TimeSource.NanoTimeSource {
         SdlDebug.init()
         SDLInit.SDL_SetAppMetadataProperty(SDLInit.SDL_PROP_APP_METADATA_NAME_STRING, "UnityTranslate")
@@ -180,10 +183,16 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
             this.stop()
         }
 
+        if (this.lastWidth != this.window.guiScaledWidth || this.lastHeight != this.window.guiScaledHeight) {
+            this.framebuffer.resize(this.window.width, this.window.height)
+            this.lastWidth = this.window.guiScaledWidth
+            this.lastHeight = this.window.guiScaledHeight
+        }
+
         val renderStartTimer = Util.getNanos()
         val profiler = Profiler.get()
         profiler.push("update")
-        if (this.windowSurfaceNeedsReconfiguring || this.windowSurface.isSuboptimal && !this.surfaceIsInvalid) {
+        if ((this.windowSurfaceNeedsReconfiguring || this.windowSurface.isSuboptimal && !this.surfaceIsInvalid) && !this.window.isIconified) {
             val framebufferSize = this.window.queryFramebufferSize()
             val presentMode = GpuSurface.PresentMode.getSupportedVsyncMode(this.windowSurface.supportedPresentModes(), false) // TODO: set up VSync?
 
@@ -276,8 +285,7 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
     }
 
     override fun resizeGui() {
-        this.window.guiScale = this.window.calculateScale(0, false) // TODO: make GUI scale configurable
-        this.framebuffer.resize(this.window.width, this.window.height)
+        this.window.guiScale = this.window.calculateScale(2, false) // TODO: make GUI scale configurable
     }
 
     override fun cursorEntered() {

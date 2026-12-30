@@ -53,9 +53,9 @@ class StandalonePlatformProxy : Blaze3DClientPlatformProxy(), PlatformProxy {
     override var activeLanguageCode: String = "en_us"
 
     override val viewportWidth: Int
-        get() = UnityTranslateStandalone.window.screenWidth
+        get() = UnityTranslateStandalone.window.guiScaledWidth
     override val viewportHeight: Int
-        get() = UnityTranslateStandalone.window.screenHeight
+        get() = UnityTranslateStandalone.window.guiScaledHeight
     override val defaultFont: FontReference = FontReference.smooth(UnityTranslate::class.java.getResourceAsStream("/assets/unitytranslate/font/tiktok_sans.ttf")!!, 10f)
     override val guiScale: Double
         get() = UnityTranslateStandalone.window.guiScale.toDouble()
