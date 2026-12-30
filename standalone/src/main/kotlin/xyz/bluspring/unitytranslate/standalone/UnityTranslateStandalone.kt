@@ -9,6 +9,7 @@ import com.mojang.renderpearl.backend.opengl.GlBackend
 import com.mojang.renderpearl.backend.vulkan.VulkanBackend
 import net.minecraft.client.DeltaTracker
 import net.minecraft.client.FramerateLimiter
+import net.minecraft.locale.Language
 import net.minecraft.util.TimeSource
 import net.minecraft.util.Util
 import net.minecraft.util.profiling.Profiler
@@ -18,6 +19,8 @@ import org.lwjgl.sdl.*
 import org.lwjgl.system.MemoryUtil
 import xyz.bluspring.unitytranslate.UnityTranslate
 import xyz.bluspring.unitytranslate.api.v2.client.gui.screen.UTScreen
+import xyz.bluspring.unitytranslate.client.UnityTranslateClient
+import xyz.bluspring.unitytranslate.client.gui.LogoTransitionOverlay
 import xyz.bluspring.unitytranslate.client.renderer.BatchedGuiRenderer
 import xyz.bluspring.unitytranslate.client.renderer.GpuFormat
 import xyz.bluspring.unitytranslate.client.renderer.UnityTranslateGui
@@ -30,6 +33,7 @@ import xyz.bluspring.unitytranslate.standalone.input.SDLEventHandlerUT
 import xyz.bluspring.unitytranslate.standalone.platform.SystemPlatform
 import xyz.bluspring.unitytranslate.standalone.platform.windows.User32
 import xyz.bluspring.unitytranslate.standalone.resources.ShaderManager
+import xyz.bluspring.unitytranslate.standalone.resources.StandaloneLanguage
 import xyz.bluspring.unitytranslate.standalone.resources.StandalonePackResources
 import xyz.bluspring.unitytranslate.standalone.ui.StandaloneScreen
 import java.util.*
@@ -74,6 +78,9 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
     }
 
     init {
+        // set up language stuff
+        Language.inject(StandaloneLanguage)
+
         Util.setTimeSource(initBackendSystem())
         Thread.currentThread().name = "UnityTranslate Render Thread"
         RenderSystem.initRenderThread()
@@ -118,7 +125,7 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
                         val original = User32.getWindowLongPtrW(hwndPtr, User32.GWL_EXSTYLE)
                         User32.setWindowLongPtrW(hwndPtr, User32.GWL_EXSTYLE, original or User32.WS_EX_LAYERED
                             //or User32.WS_EX_NOREDIRECTIONBITMAP // this was another one of the transparency experiments.
-                            or User32.WS_EX_TRANSPARENT // this is mouse passthrough
+//                            or User32.WS_EX_TRANSPARENT // this is mouse passthrough
                         )
 
                         // experiments w/ trying to fix transparency, based on whatever the fuck i can find...
@@ -171,6 +178,9 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
 
         // load shader stuck  // future me: what the fuck was i saying
         RenderSystem.setFallbackPipelineCache(PipelineCache(RenderSystem.getPipelineBuilder(), ShaderManager))
+
+        // now init UT
+        UnityTranslateClient.init()
     }
 
     @JvmStatic
@@ -198,6 +208,18 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
     }
 
     private fun runTick() {
+        val ticksToDo = this.deltaTracker.advanceGameTime(Util.getMillis())
+
+        for (_ in 0 until ticksToDo.coerceAtMost(10)) {
+            UnityTranslateClient.tick()
+            this.screen.tick()
+
+            if (!UnityTranslateClient.handledFirstJoin) {
+                LogoTransitionOverlay.currentTick = 0
+                UnityTranslateClient.handledFirstJoin = true
+            }
+        }
+
         if (!this.windowSurface.isAcquired) {
             this.renderFrame()
         }

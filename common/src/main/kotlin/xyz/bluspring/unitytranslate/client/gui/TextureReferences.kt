@@ -41,8 +41,8 @@ object TextureReferences {
             ?: throw IllegalStateException("Texture \"$name.png\" of type $type does not exist in UnityTranslate's files!")
 
         val path = if (uri.scheme == "jar") {
-            val fs = FileSystems.getFileSystem(uri)
-                .let { if (it.isOpen) it else null }
+            val fs = try { FileSystems.getFileSystem(uri) } catch (_: Throwable) { null }
+                .let { if (it?.isOpen == true) it else null }
                 ?: FileSystems.newFileSystem(uri, mapOf<String, Any?>())
             fs.getPath(resourceName)
         } else Paths.get(uri)

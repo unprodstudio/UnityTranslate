@@ -36,6 +36,9 @@ allprojects {
         shadedDep("xyz.bluspring.sunset:sunset-config:${libs.versions.sunset.get()}:dfu8")
         implementation("xyz.bluspring.sunset:sunset-config:${libs.versions.sunset.get()}:dfu8")
 
+        shadedDep(libs.gson)
+        implementation(libs.gson)
+
         shadedDep(implementation(libs.datafixerupper.standalone.get())!!)
 
         implementation(libs.bundles.logging)
