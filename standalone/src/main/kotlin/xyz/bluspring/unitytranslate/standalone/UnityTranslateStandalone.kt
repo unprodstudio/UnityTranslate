@@ -28,8 +28,6 @@ import xyz.bluspring.unitytranslate.shared.Metadata
 import xyz.bluspring.unitytranslate.standalone.input.Mouse
 import xyz.bluspring.unitytranslate.standalone.input.SDLEventHandlerUT
 import xyz.bluspring.unitytranslate.standalone.platform.SystemPlatform
-import xyz.bluspring.unitytranslate.standalone.platform.windows.DwmApi
-import xyz.bluspring.unitytranslate.standalone.platform.windows.Gdi32
 import xyz.bluspring.unitytranslate.standalone.platform.windows.User32
 import xyz.bluspring.unitytranslate.standalone.resources.ShaderManager
 import xyz.bluspring.unitytranslate.standalone.resources.StandalonePackResources
@@ -126,6 +124,9 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
                         // experiments w/ trying to fix transparency, based on whatever the fuck i can find...
                         // as you can see, every single one of them failed.
                         // only occurs with Vulkan, annoyingly. OpenGL handles it fine.
+
+                        // FIXME: 5 MINUTE LATER ME UPDATE: TURNS OUT THIS IS AN SDL BUG, BUT LWJGL IS STILL ON FUCKING 3.4.22.
+                        //        https://github.com/libsdl-org/SDL/commit/f885c1f9faa95a8aa68becc1047171e8373d6f5f
                         if (backend.wrapped is VulkanBackend) {
 //                            DwmApi.extendFrameIntoClientArea(hwndPtr, DwmApi.Margins(-1, -1, -1, -1))
 //                            DwmApi.enableBlurBehindWindow(hwndPtr, DwmApi.DwmBlurBehind(DwmApi.DwmBlurBehind.BB_ENABLE or DwmApi.DwmBlurBehind.BB_BLUR_REGION, true,
