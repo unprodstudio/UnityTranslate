@@ -15,6 +15,7 @@ import net.minecraft.util.profiling.Profiler
 import net.minecraft.util.thread.ReentrantBlockableEventLoop
 import org.joml.Vector4f
 import org.lwjgl.sdl.*
+import org.lwjgl.system.MemoryUtil
 import xyz.bluspring.unitytranslate.UnityTranslate
 import xyz.bluspring.unitytranslate.api.v2.client.gui.screen.UTScreen
 import xyz.bluspring.unitytranslate.client.renderer.BatchedGuiRenderer
@@ -26,6 +27,10 @@ import xyz.bluspring.unitytranslate.shared.HandledException
 import xyz.bluspring.unitytranslate.shared.Metadata
 import xyz.bluspring.unitytranslate.standalone.input.Mouse
 import xyz.bluspring.unitytranslate.standalone.input.SDLEventHandlerUT
+import xyz.bluspring.unitytranslate.standalone.platform.SystemPlatform
+import xyz.bluspring.unitytranslate.standalone.platform.windows.DwmApi
+import xyz.bluspring.unitytranslate.standalone.platform.windows.Gdi32
+import xyz.bluspring.unitytranslate.standalone.platform.windows.User32
 import xyz.bluspring.unitytranslate.standalone.resources.ShaderManager
 import xyz.bluspring.unitytranslate.standalone.resources.StandalonePackResources
 import xyz.bluspring.unitytranslate.standalone.ui.StandaloneScreen
@@ -80,7 +85,7 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
         lateinit var device: GpuDevice
 
         val backends = listOf(
-            VulkanBackend(),
+            //VulkanBackend(), // FIXME: transparent windows don't want to fucking work.
             GlBackend(), // fallback to GL if VK dies
         )
 
@@ -95,6 +100,9 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
 //                    or SDLVideo.SDL_WINDOW_BORDERLESS // Borderless window
                 )
 
+                // this fixes window transparency for OpenGL..
+                SDLVideo.SDL_GL_SetAttribute(SDLVideo.SDL_GL_ALPHA_SIZE, 8)
+
                 window = Window(this, DisplayData(843, 600, OptionalInt.empty(), OptionalInt.empty(), false), null, false, "UnityTranslate", MonitorManager(), backend,
                     deviceInfo.limits.maxTextureSizeForFormat(GpuFormat.RGBA8_UNORM))
                 window.show()
@@ -103,13 +111,32 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
                 //        Might need to wait for Minecraft 27.1... LWJGL still hasn't released an update.
                 //        https://github.com/libsdl-org/SDL/commit/99546321e4e10c3a4cac0e9be733c1305d4e339d
                 //        In the meantime, we're gonna do this.
-//                val properties = SDLVideo.SDL_GetWindowProperties(window.handle())
-//                val hwndPtr = SDLProperties.SDL_GetPointerProperty(properties, SDLVideo.SDL_PROP_WINDOW_WIN32_HWND_POINTER, MemoryUtil.NULL)
-//                if (hwndPtr != MemoryUtil.NULL) {
-//                    val hwnd = WinDef.HWND(Pointer(hwndPtr))
-//                    val original = User32.INSTANCE.GetWindowLongPtr(hwnd, WinUser.GWL_EXSTYLE).toLong()
-//                    User32.INSTANCE.SetWindowLongPtr(hwnd, WinUser.GWL_EXSTYLE, Pointer.createConstant(original or WinUser.WS_EX_LAYERED.toLong() or WinUser.WS_EX_TRANSPARENT.toLong()))
-//                }
+                if (SystemPlatform.current == SystemPlatform.WINDOWS) {
+                    val properties = SDLVideo.SDL_GetWindowProperties(window.handle())
+                    val hwndPtr = SDLProperties.SDL_GetPointerProperty(properties, SDLVideo.SDL_PROP_WINDOW_WIN32_HWND_POINTER, MemoryUtil.NULL)
+
+                    if (hwndPtr != MemoryUtil.NULL) {
+                        // mouse passthrough
+                        val original = User32.getWindowLongPtrW(hwndPtr, User32.GWL_EXSTYLE)
+                        User32.setWindowLongPtrW(hwndPtr, User32.GWL_EXSTYLE, original or User32.WS_EX_LAYERED
+                            //or User32.WS_EX_NOREDIRECTIONBITMAP // this was another one of the transparency experiments.
+                            or User32.WS_EX_TRANSPARENT // this is mouse passthrough
+                        )
+
+                        // experiments w/ trying to fix transparency, based on whatever the fuck i can find...
+                        // as you can see, every single one of them failed.
+                        // only occurs with Vulkan, annoyingly. OpenGL handles it fine.
+                        if (backend.wrapped is VulkanBackend) {
+//                            DwmApi.extendFrameIntoClientArea(hwndPtr, DwmApi.Margins(-1, -1, -1, -1))
+//                            DwmApi.enableBlurBehindWindow(hwndPtr, DwmApi.DwmBlurBehind(DwmApi.DwmBlurBehind.BB_ENABLE or DwmApi.DwmBlurBehind.BB_BLUR_REGION, true,
+//                                Gdi32.createRectRgn(0, 0, -1, -1)))
+//                            val fakeWindowBullshitPtr = User32.createWindowExW((User32.WS_EX_TRANSPARENT or User32.WS_EX_NOPARENTNOTIFY).toInt(), "STATIC", "",
+//                                (User32.WS_CHILD or User32.WS_VISIBLE).toInt(), 0, 0, 1, 1,
+//                                hwndPtr, 0L, 0L, 0L)
+//                            User32.setLayeredWindowAttributes(hwndPtr, 0, 255.toByte(), User32.LWA_ALPHA)
+                        }
+                    }
+                }
 
                 RenderSystem.initRenderer(device)
                 UnityTranslate.logger.info("Using graphics backend ${deviceInfo.backendName}, using drivers: ${deviceInfo.driverInfo}")
@@ -129,7 +156,7 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
         }
 
         this.window = window
-        this.windowSurface = device.createSurface(this.window.handle(), { false }, false)
+        this.windowSurface = device.createSurface(this.window.handle(), { false }, false) // don't touch DXGI!
         this.framebuffer = MainTarget(843, 600)
         this.sdlEventHandler = SDLEventHandlerUT(window)
 

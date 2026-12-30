@@ -29,7 +29,11 @@ object Main {
         // init ClassTransform, so we can make Blaze3D generally independent of Minecraft.
         val classProvider = BasicClassProvider(mainClassLoader)
         val transformer = TransformerManager(classProvider)
-        transformer.addTransformer("xyz.bluspring.unitytranslate.standalone.transformer.WindowTransform")
+
+        for (transformerName in listOf(
+            "WindowTransform",
+        ))
+            transformer.addTransformer("xyz.bluspring.unitytranslate.standalone.transformer.$transformerName")
 
         val classLoader = InjectionClassLoader(transformer, mainClassLoader, *(urls.filter { it.file.endsWith("minecraft-${StandaloneShared.metadata.minecraftVersion}.jar") }
             + javaUrls).toTypedArray())
@@ -40,7 +44,7 @@ object Main {
         classLoader.addProtectedPackage("org.slf4j")
 
         Thread.currentThread().contextClassLoader = classLoader
-        System.load("C:\\Program Files\\RenderDoc\\renderdoc.dll")
+//        System.load("C:\\Program Files\\RenderDoc\\renderdoc.dll")
         classLoader.executeMain("xyz.bluspring.unitytranslate.standalone.UnityTranslateStandalone", "init", *args)
     }
 }

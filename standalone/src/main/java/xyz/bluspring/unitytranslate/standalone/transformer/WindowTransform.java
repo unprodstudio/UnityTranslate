@@ -6,6 +6,9 @@ import net.lenni0451.classtransform.annotations.CTransformer;
 import net.lenni0451.classtransform.annotations.injection.COverride;
 import xyz.bluspring.unitytranslate.standalone.UnityTranslateStandalone;
 
+/**
+ * For some reason, Blaze3D windows still retain a reference to Minecraft... Need to clear that out.
+ */
 @CTransformer(Window.class)
 public abstract class WindowTransform {
     @CShadow
