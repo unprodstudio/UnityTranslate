@@ -69,7 +69,7 @@ object BatchedGuiRenderer {
         val draws = buffers.mapValues { it.value.build() }
 
         val framebuffer = ClientPlatformProxy.instance.framebuffer
-        this.projection.setupOrtho(1000f, 11000f, framebuffer.width.toFloat() / ClientPlatformProxy.instance.guiScale.toFloat(), framebuffer.height.toFloat() / ClientPlatformProxy.instance.guiScale.toFloat(), true)
+        this.projection.setupOrtho(1000f, 11000f, framebuffer.width.toFloat(), framebuffer.height.toFloat(), true)
         RenderSystem.setProjectionMatrix(this.projectionBuffer.getBuffer(this.projection), ProjectionType.ORTHOGRAPHIC)
 
         val dynamicTransforms = RenderSystem.getDynamicUniforms().writeTransform(Matrix4f().setTranslation(0f, 0f, -11000f))
@@ -99,12 +99,13 @@ object BatchedGuiRenderer {
                                 buffer.indexBuffer()!!
                             }).use { indexBuffer ->
                             *///? } else {
+                            val autoIndices = RenderSystem.getSequentialBuffer(draw.setup.pipeline.primitiveTopology)
+                            val indexBuffer = autoIndices.getBuffer(buffer.drawState().indexCount)
                             run {
                             //? }
                                 renderPass.setPipeline(draw.setup.pipeline)
                                 renderPass.setVertexBuffer(0, vertexBuffer.slice())
-                                //? if < 26.4
-                                //renderPass.setIndexBuffer(indexBuffer, buffer.drawState().indexType)
+                                renderPass.setIndexBuffer(indexBuffer, buffer.drawState().indexType)
 
                                 val scissorArea = draw.scissorArea
                                 if (scissorArea != null) {

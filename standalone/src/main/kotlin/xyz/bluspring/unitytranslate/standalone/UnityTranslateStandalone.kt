@@ -5,6 +5,7 @@ import com.mojang.blaze3d.pipeline.PipelineCache
 import com.mojang.blaze3d.platform.*
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.renderpearl.api.device.*
+import com.mojang.renderpearl.backend.opengl.GlBackend
 import com.mojang.renderpearl.backend.vulkan.VulkanBackend
 import net.minecraft.client.DeltaTracker
 import net.minecraft.client.FramerateLimiter
@@ -12,6 +13,7 @@ import net.minecraft.util.TimeSource
 import net.minecraft.util.Util
 import net.minecraft.util.profiling.Profiler
 import net.minecraft.util.thread.ReentrantBlockableEventLoop
+import org.joml.Vector4f
 import org.lwjgl.sdl.*
 import xyz.bluspring.unitytranslate.UnityTranslate
 import xyz.bluspring.unitytranslate.api.v2.client.gui.screen.UTScreen
@@ -74,7 +76,10 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
         var window: Window? = null
         lateinit var device: GpuDevice
 
-        val backends = listOf(VulkanBackend())
+        val backends = listOf(
+            VulkanBackend(),
+            GlBackend(), // fallback to GL if VK dies
+        )
 
         for (backend in backends) {
             try {
@@ -237,6 +242,10 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
 
         this.frameTimeNs = Util.getNanos() - renderStartTimer
 
+        this.framebuffer.colorTexture?.let {
+            RenderSystem.getDevice().createCommandEncoder().clearColorTexture(it, Vector4f(0f))
+        }
+
         // Swap
         profiler.popPush("swapBuffers")
         RenderSystem.getDevice().createCommandEncoder().submit()
@@ -268,6 +277,7 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
 
     override fun resizeGui() {
         this.window.guiScale = this.window.calculateScale(0, false) // TODO: make GUI scale configurable
+        this.framebuffer.resize(this.window.width, this.window.height)
     }
 
     override fun cursorEntered() {

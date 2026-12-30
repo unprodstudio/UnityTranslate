@@ -40,6 +40,7 @@ object Main {
         classLoader.addProtectedPackage("org.slf4j")
 
         Thread.currentThread().contextClassLoader = classLoader
+        System.load("C:\\Program Files\\RenderDoc\\renderdoc.dll")
         classLoader.executeMain("xyz.bluspring.unitytranslate.standalone.UnityTranslateStandalone", "init", *args)
     }
 }
