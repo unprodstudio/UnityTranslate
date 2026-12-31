@@ -51,6 +51,10 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
     var frameTimeNs: Long = 0
 
     var screen: UTScreen = StandaloneScreen()
+        set(value) {
+            field = value
+            value.setup(window.guiScaledWidth, window.guiScaledHeight)
+        }
 
     private var running = true
 
@@ -184,6 +188,7 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
 
         // now init UT
         UnityTranslateClient.init()
+        this.screen = StandaloneScreen()
     }
 
     @JvmStatic
