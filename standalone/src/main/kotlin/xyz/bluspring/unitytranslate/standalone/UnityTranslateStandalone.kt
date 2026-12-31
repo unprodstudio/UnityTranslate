@@ -112,6 +112,9 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
                     deviceInfo.limits.maxTextureSizeForFormat(GpuFormat.RGBA8_UNORM))
                 window.show()
 
+                // MC doesn't do this anymore... so let's do it ourselves!
+                SDLVideo.SDL_FlashWindow(window.handle(), SDLVideo.SDL_FLASH_UNTIL_FOCUSED)
+
                 // FIXME: SDL3 only adds in mouse passthrough in SDL 3.6!
                 //        Might need to wait for Minecraft 27.1... LWJGL still hasn't released an update.
                 //        https://github.com/libsdl-org/SDL/commit/99546321e4e10c3a4cac0e9be733c1305d4e339d
