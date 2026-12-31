@@ -19,6 +19,11 @@ object PluginManager {
     private var isLoaded = false
     private val logger: Logger = LoggerFactory.getLogger("UnityTranslate Plugin Manager")
 
+    val classLoader: ClassLoader by lazy {
+        val jars = locatePluginJars()
+        URLClassLoader(jars.map { it.toUri().toURL() }.toTypedArray(), this::class.java.classLoader)
+    }
+
     private fun locatePluginJars(): Collection<Path> {
         return PlatformProxy.instance.pluginsDir.walk()
             .filter { it.extension == "jar" }
@@ -33,18 +38,11 @@ object PluginManager {
             .toList()
     }
 
-    private fun createClassLoader(): ClassLoader {
-        val jars = locatePluginJars()
-        return URLClassLoader(jars.map { it.toUri().toURL() }.toTypedArray(), this::class.java.classLoader)
-    }
-
     fun loadPlugins() {
         if (isLoaded)
             return
 
         isLoaded = true
-
-        val classLoader = createClassLoader()
 
         for (metaResource in classLoader.getResources("unitytranslate.plugin.json")) {
             try {

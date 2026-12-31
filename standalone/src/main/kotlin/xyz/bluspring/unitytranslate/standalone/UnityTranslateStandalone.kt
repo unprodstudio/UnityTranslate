@@ -18,6 +18,7 @@ import org.joml.Vector4f
 import org.lwjgl.sdl.*
 import org.lwjgl.system.MemoryUtil
 import xyz.bluspring.unitytranslate.UnityTranslate
+import xyz.bluspring.unitytranslate.api.v2.UnityTranslateApi
 import xyz.bluspring.unitytranslate.api.v2.client.gui.screen.UTScreen
 import xyz.bluspring.unitytranslate.client.UnityTranslateClient
 import xyz.bluspring.unitytranslate.client.gui.LogoTransitionOverlay
@@ -187,7 +188,6 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
         RenderSystem.setFallbackPipelineCache(PipelineCache(RenderSystem.getPipelineBuilder(), ShaderManager))
 
         // now init UT
-        UnityTranslateClient.init()
         this.screen = StandaloneScreen()
     }
 
@@ -195,7 +195,15 @@ object UnityTranslateStandalone : ReentrantBlockableEventLoop<Runnable>("UnityTr
     fun init(args: Array<out String>) {
         try {
             UnityTranslate.logger.info("Started UnityTranslate Standalone v${metadata.version} (build hash: ${metadata.buildHash})")
+
+            UnityTranslateApi.instance.registerConfig("${UnityTranslate.MOD_ID}_standalone") {
+                string("language_code", StandaloneConfig::languageCode)
+            }
+
             UnityTranslate.init()
+            UnityTranslateClient.init()
+
+            StandaloneLanguage.reload()
 
             while (this.running) {
                 try {
